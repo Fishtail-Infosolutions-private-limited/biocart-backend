@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Facades\Socialite;
 use Spatie\Permission\Models\Role;
 
-class `AuthController extends Controller
+class AuthController extends Controller
 {
     /**
      * Register a new user (default role: influencer)
