@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -64,6 +65,18 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
     Route::post('/products/{product}/toggle-active', [ProductController::class, 'toggleActive'])
         ->middleware('role:influencer');
+
+    // Collections
+    Route::get('/collections', [CollectionController::class, 'index']);
+    Route::post('/collections', [CollectionController::class, 'store']);
+    Route::get('/collections/{collection}', [CollectionController::class, 'show']);
+    Route::put('/collections/{collection}', [CollectionController::class, 'update']);
+    Route::delete('/collections/{collection}', [CollectionController::class, 'destroy']);
+
+    // Collection products management
+    Route::post('/collections/{collection}/products', [CollectionController::class, 'addProducts']);
+    Route::delete('/collections/{collection}/products/{productId}', [CollectionController::class, 'removeProduct']);
+    Route::post('/collections/{collection}/reorder', [CollectionController::class, 'reorderProducts']);
 });
 
 // ---------- Public Product Routes ----------
