@@ -1,32 +1,34 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\EmailVerificationController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
-use Illuminate\Http\Request;
+use App\Http\Resources\ProductResource;
+use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
-// auth
+// ----------- Auth ----------
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
-// gooogle auth 
+// Google OAuth
 Route::get('/auth/google/redirect', [AuthController::class, 'googleRedirect']);
 Route::get('/auth/google/callback', [AuthController::class, 'googleCallback']);
 
-// email verification
+// Email Verification
 Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
     ->middleware(['signed'])
     ->name('verification.verify');
 
 Route::post('/email/resend-by-email', [EmailVerificationController::class, 'resendByEmail'])
-    ->middleware('throttle:6,1'); 
+    ->middleware('throttle:6,1');
 
 Route::post('/email/resend', [EmailVerificationController::class, 'resend'])
     ->middleware(['auth:sanctum', 'throttle:6,1']);
 
-
-// authenticated routes
+// ----------- Authenticated User ----------
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
@@ -35,19 +37,60 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update']);
 });
 
-// protected routes authenticated and verified
+// ----------- Verified & Role-based Routes ----------
 Route::middleware(['auth:sanctum', 'verified'])->group(function () {
+
     Route::get('/influencer/dashboard', function () {
-        return response()->json([
-            'message' => 'Welcome to Influencer Dashboard',
-            'user' => auth()->user(),
-        ]);
+        return response()->json(['message' => 'Influencer Dashboard', 'user' => auth()->user()]);
     })->middleware('role:influencer');
 
     Route::get('/admin/dashboard', function () {
-        return response()->json([
-            'message' => 'Welcome to Admin Dashboard',
-            'user' => auth()->user(),
-        ]);
+        return response()->json(['message' => 'Admin Dashboard', 'user' => auth()->user()]);
     })->middleware('role:admin');
+
+    // ---------- Products (Influencer + Admin) ----------
+    Route::get('/my-products', [ProductController::class, 'myProducts'])
+        ->middleware('role:influencer');
+
+    Route::post('/products', [ProductController::class, 'store'])
+        ->middleware('role:influencer');
+
+    Route::put('/products/{product}', [ProductController::class, 'update'])
+        ->middleware('role:influencer|admin');
+
+    Route::delete('/products/{product}', [ProductController::class, 'destroy'])
+        ->middleware('role:influencer|admin');
+
+    Route::post('/products/reorder', [ProductController::class, 'reorder'])
+        ->middleware('role:influencer');
+
+    Route::post('/products/{product}/toggle-featured', [ProductController::class, 'toggleFeatured'])
+        ->middleware('role:influencer');
+
+    Route::post('/products/{product}/toggle-trending', [ProductController::class, 'toggleTrending'])
+        ->middleware('role:influencer');
+
+    Route::post('/products/{product}/toggle-active', [ProductController::class, 'toggleActive'])
+        ->middleware('role:influencer');
+});
+
+// ---------- Public Product Routes ----------
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{product}', [ProductController::class, 'show']);
+
+// ---------- Public Category Routes ----------
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/categories/{category}', [CategoryController::class, 'show']);
+
+// ---------- Admin Only ----------
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    // Admin product list
+    Route::get('/admin/products', function () {
+        return ProductResource::collection(Product::with('influencer')->paginate(20));
+    });
+
+    // Category Management (Admin only)
+    Route::post('/categories', [CategoryController::class, 'store']);
+    Route::put('/categories/{category}', [CategoryController::class, 'update']);
+    Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
 });
