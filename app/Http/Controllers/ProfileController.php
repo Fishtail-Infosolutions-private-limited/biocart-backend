@@ -2,20 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
+use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProfileController extends Controller
 {
+    use ApiResponse;
+
     /**
      * Get the authenticated user's profile.
      */
     public function show(Request $request)
     {
         $user = $request->user()->load('profile');
-        return response()->json([
-            'user' => new UserResource($user),
-        ]);
+
+        return $this->successResponse(
+            ['user' => new UserResource($user)],
+            'Profile retrieved successfully.'
+        );
     }
 
     /**
@@ -45,9 +52,9 @@ class ProfileController extends Controller
 
         $user->refresh()->load('profile');
 
-        return response()->json([
-            'user' => new UserResource($user),
-            'message' => 'Profile updated successfully.',
-        ]);
+        return $this->successResponse(
+            ['user' => new UserResource($user)],
+            'Profile updated successfully.'
+        );
     }
 }

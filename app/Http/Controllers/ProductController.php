@@ -7,11 +7,15 @@ use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
+use App\Traits\ApiResponse;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
+    use AuthorizesRequests, ApiResponse;
+
     /**
      * List products (with filters).
      * Public access - no auth required.
@@ -20,7 +24,7 @@ class ProductController extends Controller
     {
         $query = Product::with(['category', 'influencer'])->active();
 
-        // Filter by influencer (if provided)
+        // Filter by influencer
         if ($request->has('influencer_id')) {
             $query->where('influencer_id', $request->influencer_id);
         }
@@ -55,7 +59,10 @@ class ProductController extends Controller
 
         $products = $query->paginate($request->per_page ?? 20);
 
-        return ProductResource::collection($products);
+        return $this->successResponse(
+            ProductResource::collection($products),
+            'Products retrieved successfully.'
+        );
     }
 
     /**
@@ -79,7 +86,11 @@ class ProductController extends Controller
             return $product;
         });
 
-        return new ProductResource($product->load('category'));
+        return $this->successResponse(
+            new ProductResource($product->load('category')),
+            'Product created successfully.',
+            201
+        );
     }
 
     /**
@@ -88,9 +99,17 @@ class ProductController extends Controller
     public function show(Product $product)
     {
         if (!$product->is_active) {
-            abort(404);
+            return $this->errorResponse(
+                'Product not found.',
+                null,
+                404
+            );
         }
-        return new ProductResource($product->load(['category', 'influencer']));
+
+        return $this->successResponse(
+            new ProductResource($product->load(['category', 'influencer'])),
+            'Product retrieved successfully.'
+        );
     }
 
     /**
@@ -98,14 +117,15 @@ class ProductController extends Controller
      */
     public function update(UpdateProductRequest $request, Product $product)
     {
-        // Check ownership: influencer can only update own products
         $this->authorize('update', $product);
 
         $validated = $request->validated();
-
         $product->update($validated);
 
-        return new ProductResource($product->load('category'));
+        return $this->successResponse(
+            new ProductResource($product->load('category')),
+            'Product updated successfully.'
+        );
     }
 
     /**
@@ -117,9 +137,10 @@ class ProductController extends Controller
 
         $product->delete();
 
-        return response()->json([
-            'message' => 'Product deleted successfully.',
-        ]);
+        return $this->successResponse(
+            null,
+            'Product deleted successfully.'
+        );
     }
 
     /**
@@ -133,8 +154,7 @@ class ProductController extends Controller
             foreach ($orders as $order) {
                 $product = Product::find($order['id']);
 
-                // Ensure influencer owns this product
-                if ($product->influencer_id !== auth()->id()) {
+                if (!$product || $product->influencer_id !== auth()->id()) {
                     abort(403, 'You do not own product ID ' . $order['id']);
                 }
 
@@ -142,9 +162,10 @@ class ProductController extends Controller
             }
         });
 
-        return response()->json([
-            'message' => 'Products reordered successfully.',
-        ]);
+        return $this->successResponse(
+            null,
+            'Products reordered successfully.'
+        );
     }
 
     /**
@@ -157,7 +178,10 @@ class ProductController extends Controller
         $product->is_featured = !$product->is_featured;
         $product->save();
 
-        return new ProductResource($product);
+        return $this->successResponse(
+            new ProductResource($product),
+            $product->is_featured ? 'Product marked as featured.' : 'Product unmarked as featured.'
+        );
     }
 
     /**
@@ -170,7 +194,10 @@ class ProductController extends Controller
         $product->is_trending = !$product->is_trending;
         $product->save();
 
-        return new ProductResource($product);
+        return $this->successResponse(
+            new ProductResource($product),
+            $product->is_trending ? 'Product marked as trending.' : 'Product unmarked as trending.'
+        );
     }
 
     /**
@@ -183,7 +210,10 @@ class ProductController extends Controller
         $product->is_active = !$product->is_active;
         $product->save();
 
-        return new ProductResource($product);
+        return $this->successResponse(
+            new ProductResource($product),
+            $product->is_active ? 'Product activated.' : 'Product hidden.'
+        );
     }
 
     /**
@@ -194,13 +224,26 @@ class ProductController extends Controller
         $query = Product::with(['category'])
             ->where('influencer_id', auth()->id());
 
-        // Filter by active/featured/trending
+        // Filter by active status
         if ($request->has('active')) {
             $query->where('is_active', $request->boolean('active'));
         }
 
-        $products = $query->orderBy('display_order', 'asc')->paginate(20);
+        // Filter by featured
+        if ($request->has('featured')) {
+            $query->where('is_featured', $request->boolean('featured'));
+        }
 
-        return ProductResource::collection($products);
+        // Filter by trending
+        if ($request->has('trending')) {
+            $query->where('is_trending', $request->boolean('trending'));
+        }
+
+        $products = $query->orderBy('display_order', 'asc')->paginate($request->per_page ?? 20);
+
+        return $this->successResponse(
+            ProductResource::collection($products),
+            'Your products retrieved successfully.'
+        );
     }
 }

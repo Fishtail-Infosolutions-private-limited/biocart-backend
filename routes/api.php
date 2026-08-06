@@ -40,14 +40,6 @@ Route::middleware('auth:sanctum')->group(function () {
 // ----------- Verified & Role-based Routes ----------
 Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
-    Route::get('/influencer/dashboard', function () {
-        return response()->json(['message' => 'Influencer Dashboard', 'user' => auth()->user()]);
-    })->middleware('role:influencer');
-
-    Route::get('/admin/dashboard', function () {
-        return response()->json(['message' => 'Admin Dashboard', 'user' => auth()->user()]);
-    })->middleware('role:admin');
-
     // ---------- Products (Influencer + Admin) ----------
     Route::get('/my-products', [ProductController::class, 'myProducts'])
         ->middleware('role:influencer');

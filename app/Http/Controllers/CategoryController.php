@@ -3,27 +3,47 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
+    use ApiResponse;
+
     // ----------------- Public -----------------
+
+    /**
+     * List all active categories.
+     */
     public function index()
     {
-        return response()->json(
-            Category::where('is_active', true)
-                ->orderBy('name')
-                ->get(['id', 'name', 'slug', 'icon'])
+        $categories = Category::where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug', 'icon']);
+
+        return $this->successResponse(
+            $categories,
+            'Categories retrieved successfully.'
         );
     }
 
+    /**
+     * Show a single category.
+     */
     public function show(Category $category)
     {
-        return response()->json($category);
+        return $this->successResponse(
+            $category,
+            'Category retrieved successfully.'
+        );
     }
 
     // ----------------- Admin Only -----------------
+
+    /**
+     * Create a new category (Admin only).
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -41,9 +61,16 @@ class CategoryController extends Controller
             'is_active' => $validated['is_active'] ?? true,
         ]);
 
-        return response()->json($category, 201);
+        return $this->successResponse(
+            $category,
+            'Category created successfully.',
+            201
+        );
     }
 
+    /**
+     * Update a category (Admin only).
+     */
     public function update(Request $request, Category $category)
     {
         $validated = $request->validate([
@@ -60,20 +87,31 @@ class CategoryController extends Controller
 
         $category->update($validated);
 
-        return response()->json($category);
+        return $this->successResponse(
+            $category,
+            'Category updated successfully.'
+        );
     }
 
+    /**
+     * Delete a category (Admin only).
+     */
     public function destroy(Category $category)
     {
         // Check if any products are using this category
         if ($category->products()->exists()) {
-            return response()->json([
-                'message' => 'Cannot delete category because it has associated products.',
-            ], 422);
+            return $this->errorResponse(
+                'Cannot delete category because it has associated products.',
+                null,
+                422
+            );
         }
 
         $category->delete();
 
-        return response()->json(['message' => 'Category deleted successfully.']);
+        return $this->successResponse(
+            null,
+            'Category deleted successfully.'
+        );
     }
 }

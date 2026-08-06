@@ -604,193 +604,6 @@ endpoints:
     custom: []
     httpMethods:
       - GET
-    uri: api/products
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'List products (with filters).'
-      description: 'Public access - no auth required.'
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        custom: []
-        status: 200
-        content: '{"data":[],"links":{"first":"http:\/\/localhost:8000\/api\/products?page=1","last":"http:\/\/localhost:8000\/api\/products?page=1","prev":null,"next":null},"meta":{"current_page":1,"from":null,"last_page":1,"links":[{"url":null,"label":"&laquo; Previous","page":null,"active":false},{"url":"http:\/\/localhost:8000\/api\/products?page=1","label":"1","page":1,"active":true},{"url":null,"label":"Next &raquo;","page":null,"active":false}],"path":"http:\/\/localhost:8000\/api\/products","per_page":20,"to":null,"total":0}}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          access-control-allow-origin: '*'
-        description: null
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/products/{product_id}'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Show a single product (public).'
-      description: ''
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      product_id:
-        custom: []
-        name: product_id
-        description: 'The ID of the product.'
-        required: true
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      product_id: 16
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        custom: []
-        status: 404
-        content: |-
-          {
-              "message": "No query results for model [App\\Models\\Product] 16"
-          }
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          access-control-allow-origin: '*'
-        description: null
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: api/categories
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        custom: []
-        status: 200
-        content: '[{"id":3,"name":"Beauty","slug":"beauty","icon":null},{"id":6,"name":"Books","slug":"books","icon":null},{"id":1,"name":"Electronics","slug":"electronics","icon":null},{"id":2,"name":"Fashion","slug":"fashion","icon":null},{"id":4,"name":"Fitness","slug":"fitness","icon":null},{"id":8,"name":"Food & Drink","slug":"food-drink","icon":null},{"id":5,"name":"Home & Kitchen","slug":"home-kitchen","icon":null},{"id":7,"name":"Travel","slug":"travel","icon":null}]'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          access-control-allow-origin: '*'
-        description: null
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/categories/{category_id}'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      category_id:
-        custom: []
-        name: category_id
-        description: 'The ID of the category.'
-        required: true
-        example: 1
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      category_id: 1
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        custom: []
-        status: 200
-        content: '{"id":1,"name":"Electronics","slug":"electronics","description":"Gadgets, devices, and tech accessories","icon":null,"is_active":true,"created_at":"2026-08-05T10:51:47.000000Z","updated_at":"2026-08-05T10:51:47.000000Z"}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          access-control-allow-origin: '*'
-        description: null
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
     uri: api/my-products
     metadata:
       custom: []
@@ -966,7 +779,7 @@ endpoints:
         name: is_trending
         description: ''
         required: false
-        example: true
+        example: false
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -977,7 +790,7 @@ endpoints:
         name: is_active
         description: ''
         required: false
-        example: true
+        example: false
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -994,8 +807,8 @@ endpoints:
       discount_price: 8
       coupon_code: 'y'
       is_featured: false
-      is_trending: true
-      is_active: true
+      is_trending: false
+      is_active: false
     fileParameters: []
     responses: []
     responseFields: []
@@ -1027,14 +840,14 @@ endpoints:
         name: product_id
         description: 'The ID of the product.'
         required: true
-        example: 16
+        example: 1
         type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      product_id: 16
+      product_id: 1
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
@@ -1143,7 +956,7 @@ endpoints:
         name: is_featured
         description: ''
         required: false
-        example: false
+        example: true
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -1165,7 +978,7 @@ endpoints:
         name: is_active
         description: ''
         required: false
-        example: false
+        example: true
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -1192,9 +1005,9 @@ endpoints:
       price: 77
       discount_price: 8
       coupon_code: 'y'
-      is_featured: false
+      is_featured: true
       is_trending: false
-      is_active: false
+      is_active: true
       display_order: 60
     fileParameters: []
     responses: []
@@ -1227,14 +1040,14 @@ endpoints:
         name: product_id
         description: 'The ID of the product.'
         required: true
-        example: 16
+        example: 1
         type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      product_id: 16
+      product_id: 1
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -1338,14 +1151,14 @@ endpoints:
         name: product_id
         description: 'The ID of the product.'
         required: true
-        example: 16
+        example: 1
         type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      product_id: 16
+      product_id: 1
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -1381,14 +1194,14 @@ endpoints:
         name: product_id
         description: 'The ID of the product.'
         required: true
-        example: 16
+        example: 1
         type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      product_id: 16
+      product_id: 1
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -1424,20 +1237,204 @@ endpoints:
         name: product_id
         description: 'The ID of the product.'
         required: true
-        example: 16
+        example: 1
         type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      product_id: 16
+      product_id: 1
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
     responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/products
+    metadata:
+      custom: []
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List products (with filters).'
+      description: 'Public access - no auth required.'
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":[{"id":1,"title":"Sint voluptatum enim dolores.","slug":"sint-voluptatum-enim-dolores-6a741ce0bcc18","short_description":"Est autem nihil maxime.","full_description":"Sed nesciunt tempora impedit error maiores. Quia ut aut perspiciatis dolores et fugiat quas. Similique consectetur veritatis eveniet.","review":"Quis nostrum dolores et dolores facere. Sit dolor corrupti provident dolorem et necessitatibus modi.","images":["https:\/\/via.placeholder.com\/640x480.png\/00bb88?text=perferendis","https:\/\/via.placeholder.com\/640x480.png\/0000dd?text=sit"],"price":"268.54","discount_price":null,"coupon_code":null,"display_order":0,"is_featured":false,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":4,"name":"Fitness","slug":"fitness"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":2,"title":"Nisi fugiat quam.","slug":"nisi-fugiat-quam-6a741ce0c064f","short_description":"Quis deleniti enim minus qui.","full_description":"Culpa magni id sint quis totam. Adipisci magnam doloremque commodi et quia. Ex qui doloribus consectetur ipsum.","review":"Suscipit voluptas rem voluptatum provident eum corporis repellat. Et necessitatibus ut eum nobis nam occaecati ut.","images":["https:\/\/via.placeholder.com\/640x480.png\/00bb66?text=non",null],"price":"385.24","discount_price":null,"coupon_code":null,"display_order":0,"is_featured":false,"is_trending":true,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":6,"name":"Books","slug":"books"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":3,"title":"Excepturi corporis aliquid.","slug":"excepturi-corporis-aliquid-6a741ce0c1402","short_description":"Velit officia vitae ea.","full_description":"Vitae rerum et impedit et perferendis. Magni ad consequuntur culpa soluta aut. Cupiditate natus harum iste ut deserunt iste.","review":"Ullam nulla consequuntur et molestias quo nemo temporibus. Voluptatibus vero non repellendus qui aliquam porro.","images":["https:\/\/via.placeholder.com\/640x480.png\/00aa11?text=sed","https:\/\/via.placeholder.com\/640x480.png\/0033cc?text=esse"],"price":"96.27","discount_price":"349.53","coupon_code":null,"display_order":0,"is_featured":false,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":1,"name":"Electronics","slug":"electronics"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":4,"title":"Sit qui dolores.","slug":"sit-qui-dolores-6a741ce0c22de","short_description":"Beatae assumenda et voluptate. Molestias nulla ducimus atque voluptate quasi dicta.","full_description":"Odio numquam cumque nesciunt dolorem voluptatibus. Maxime ullam quae quia assumenda suscipit id nemo laborum. Voluptatibus dolorem quia est eos sapiente impedit.","review":"Eius alias quo quis minus omnis rerum cupiditate. Ut fugiat fuga error quisquam.","images":["https:\/\/via.placeholder.com\/640x480.png\/0033ff?text=quia",null],"price":"253.33","discount_price":null,"coupon_code":"SAVE22p","display_order":0,"is_featured":false,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":2,"name":"Fashion","slug":"fashion"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":5,"title":"Nihil harum reiciendis eum.","slug":"nihil-harum-reiciendis-eum-6a741ce0c2f01","short_description":"Nesciunt magni libero qui omnis ratione. Optio quis fugit soluta sed aspernatur natus.","full_description":"At harum sed totam quia dolorum. Assumenda dignissimos itaque est delectus vitae natus. Fugiat veritatis tempora illum voluptatem aut. Repudiandae id soluta quasi debitis et.","review":"Nulla suscipit est velit vel ipsum dignissimos officiis culpa. Cum excepturi quis et impedit magni. Delectus sequi itaque nam facilis.","images":["https:\/\/via.placeholder.com\/640x480.png\/00ee99?text=et",null],"price":"458.22","discount_price":null,"coupon_code":null,"display_order":0,"is_featured":false,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":1,"name":"Electronics","slug":"electronics"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":6,"title":"Aut qui delectus.","slug":"aut-qui-delectus-6a741ce0c3a50","short_description":"Praesentium aut autem eaque iste reprehenderit. Odit enim eum iusto illo asperiores quis.","full_description":"Error dolorem nihil ut qui quas. Ut ut cupiditate doloremque voluptatum fugit. Perferendis reiciendis sit et quia et quo voluptatem et. Ab eligendi dolore et sequi.","review":"Fuga temporibus perspiciatis consequuntur ut quos eum. Autem ut doloremque quis mollitia explicabo sint nobis.","images":["https:\/\/via.placeholder.com\/640x480.png\/00aacc?text=omnis",null],"price":"249.23","discount_price":"387.31","coupon_code":null,"display_order":0,"is_featured":true,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":7,"name":"Travel","slug":"travel"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":7,"title":"Laboriosam error.","slug":"laboriosam-error-6a741ce0c45e8","short_description":"Corrupti delectus et eum esse. Est eum nam dolor quaerat.","full_description":"Dignissimos dolor autem maiores perspiciatis voluptates repellendus dolor. Quibusdam voluptas sit reprehenderit voluptate. Praesentium ducimus ad sit ipsam. Illo nesciunt consectetur aperiam facilis.","review":"Facilis quidem nihil dignissimos consequuntur. Eum laudantium itaque earum voluptate error ea.","images":["https:\/\/via.placeholder.com\/640x480.png\/0055dd?text=quasi","https:\/\/via.placeholder.com\/640x480.png\/00ccbb?text=quia"],"price":"233.56","discount_price":null,"coupon_code":"SAVE17u","display_order":0,"is_featured":false,"is_trending":true,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":4,"name":"Fitness","slug":"fitness"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":8,"title":"Fugiat corporis quod modi.","slug":"fugiat-corporis-quod-modi-6a741ce0c516f","short_description":"Cum voluptas aut sint.","full_description":"Facere suscipit dolor voluptatem et ducimus. Sint nisi sunt repellendus earum. Eos odit velit et sapiente modi explicabo ut. Ea veritatis consequatur nam magni reiciendis.","review":"Dolorum mollitia odio officia velit id tempore. Deleniti aperiam expedita minima similique. Aut odit qui perferendis esse.","images":["https:\/\/via.placeholder.com\/640x480.png\/004422?text=recusandae","https:\/\/via.placeholder.com\/640x480.png\/0088ee?text=animi"],"price":"117.59","discount_price":"45.85","coupon_code":"SAVE11s","display_order":0,"is_featured":false,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":7,"name":"Travel","slug":"travel"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":10,"title":"Perferendis sapiente.","slug":"perferendis-sapiente-6a741ce0c6f94","short_description":"Dolorem repudiandae praesentium quia iste. Magnam iure voluptas consequuntur vero suscipit illum voluptatem.","full_description":"Nobis laudantium cumque beatae dolorum aut amet voluptatem. Eveniet qui veritatis praesentium est provident aut vel. Reprehenderit id a et quo eligendi eum eius esse.","review":"Enim qui nesciunt quidem ducimus eum libero. Enim quia eum voluptatibus quae minus. Consectetur asperiores sint qui quisquam earum sint earum.","images":["https:\/\/via.placeholder.com\/640x480.png\/00ee66?text=doloremque",null],"price":"182.15","discount_price":"285.95","coupon_code":"SAVE13h","display_order":0,"is_featured":false,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":4,"name":"Fitness","slug":"fitness"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":11,"title":"Accusamus et impedit aut.","slug":"accusamus-et-impedit-aut-6a741ce0c7924","short_description":"Laboriosam eos consequuntur quia suscipit at et.","full_description":"Non voluptatibus quibusdam qui ea consequatur ipsum iure rem. Consequuntur aut facilis dolor iste non itaque et. Incidunt iure fugiat aut voluptas in.","review":"Numquam incidunt aut tenetur aperiam autem molestiae. Eum omnis omnis laudantium quo. Cupiditate veniam quo officiis quo.","images":["https:\/\/via.placeholder.com\/640x480.png\/000077?text=sit","https:\/\/via.placeholder.com\/640x480.png\/000066?text=sunt"],"price":"428.63","discount_price":"398.99","coupon_code":"SAVE11l","display_order":0,"is_featured":false,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":6,"name":"Books","slug":"books"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":13,"title":"Voluptatem cum fuga et.","slug":"voluptatem-cum-fuga-et-6a741ce0c8bdc","short_description":"Quo eos asperiores expedita rerum.","full_description":"Voluptatem et quidem consequatur et. Temporibus dicta incidunt nihil molestiae est magnam aliquid amet. Molestias voluptas alias occaecati corrupti assumenda dolores officia.","review":"Quis quidem enim et. Accusamus commodi quis itaque dolor.","images":["https:\/\/via.placeholder.com\/640x480.png\/0066aa?text=eos",null],"price":"381.67","discount_price":null,"coupon_code":"SAVE08r","display_order":0,"is_featured":true,"is_trending":true,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":4,"name":"Fitness","slug":"fitness"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":14,"title":"Optio natus molestias.","slug":"optio-natus-molestias-6a741ce0c93e4","short_description":"Tenetur quam recusandae hic sint. Alias quam et enim voluptatibus unde.","full_description":"Aspernatur aut dolor accusantium molestiae. Asperiores tempora nihil cum repellendus architecto dolor rem voluptatem. Laborum quia quod eligendi voluptatem libero quidem. Aliquid quidem quos eos voluptatibus.","review":"Ducimus dolores saepe sunt et. Magnam et asperiores harum sint ex.","images":["https:\/\/via.placeholder.com\/640x480.png\/0044aa?text=voluptatem",null],"price":"243.90","discount_price":"92.36","coupon_code":null,"display_order":0,"is_featured":false,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":3,"name":"Beauty","slug":"beauty"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":16,"title":"Optio ut distinctio voluptas.","slug":"optio-ut-distinctio-voluptas-6a741ce0ca89f","short_description":"Incidunt accusantium totam harum. Quia sint inventore sint eos dicta.","full_description":"Veniam iure est porro debitis sint. Ut eligendi nam magnam non ipsam soluta ut. Iure eligendi quod ipsam officiis exercitationem repudiandae consequatur.","review":"Enim itaque voluptas praesentium. Ut saepe eum aliquam dolores facere et est. A eum sunt doloremque commodi exercitationem voluptates officiis.","images":["https:\/\/via.placeholder.com\/640x480.png\/0033ee?text=omnis","https:\/\/via.placeholder.com\/640x480.png\/0066aa?text=fugit"],"price":"342.04","discount_price":null,"coupon_code":"SAVE83w","display_order":0,"is_featured":true,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":4,"name":"Fitness","slug":"fitness"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":17,"title":"Dicta exercitationem dignissimos.","slug":"dicta-exercitationem-dignissimos-6a741ce0cb3b7","short_description":"Explicabo aut facilis consequatur et labore dolorum.","full_description":"Labore voluptas vitae minus et. Explicabo molestiae provident at officiis nihil hic. Ipsa quia accusantium sed quidem sequi dolores quia. Ut nihil at rem et temporibus est aut.","review":"Nobis cumque quia qui repudiandae reprehenderit aspernatur non. Ut eligendi ab est repellendus et.","images":["https:\/\/via.placeholder.com\/640x480.png\/0055ff?text=ab",null],"price":"49.85","discount_price":null,"coupon_code":"SAVE97o","display_order":0,"is_featured":false,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":6,"name":"Books","slug":"books"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":18,"title":"At aut et.","slug":"at-aut-et-6a741ce0cbc82","short_description":"Possimus ullam dicta quasi exercitationem.","full_description":"Nulla tempore minus natus cumque itaque. Ab non qui quis sit. Eum molestias et autem nulla consectetur reiciendis ut.","review":"Sequi quam assumenda quia labore error ex rem. Placeat est reiciendis harum eaque placeat dolor delectus. Officia voluptas et deserunt et laudantium nam.","images":["https:\/\/via.placeholder.com\/640x480.png\/00ffcc?text=aut","https:\/\/via.placeholder.com\/640x480.png\/00ee22?text=dolore"],"price":"224.55","discount_price":null,"coupon_code":"SAVE61c","display_order":0,"is_featured":false,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":1,"name":"Electronics","slug":"electronics"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":19,"title":"Accusantium molestiae et non.","slug":"accusantium-molestiae-et-non-6a741ce0cc876","short_description":"Cupiditate laboriosam et amet vel nihil quisquam et. Rerum eum exercitationem beatae earum.","full_description":"Vel quam omnis in et perspiciatis. Soluta inventore tenetur occaecati sequi molestias. Similique in odit ut inventore. Tenetur reiciendis dolore deleniti nostrum quibusdam.","review":"Sit pariatur qui illo ullam in. Repellendus perspiciatis minus adipisci pariatur molestias.","images":["https:\/\/via.placeholder.com\/640x480.png\/00cc33?text=incidunt","https:\/\/via.placeholder.com\/640x480.png\/00eebb?text=sit"],"price":"62.85","discount_price":null,"coupon_code":"SAVE14j","display_order":0,"is_featured":true,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":4,"name":"Fitness","slug":"fitness"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":20,"title":"Sed nostrum et.","slug":"sed-nostrum-et-6a741ce0cd1c7","short_description":"Modi quia animi qui sit molestiae adipisci. Ut harum animi eveniet ut.","full_description":"Maiores vero qui nihil velit nemo in. Ea a vitae est qui dicta nostrum rem quod. Voluptatem et est est alias odit doloribus dolor quis. Quis nihil voluptatem unde illo accusantium.","review":"Nihil architecto aut numquam amet. Laudantium voluptas mollitia tempore placeat est amet odit.","images":["https:\/\/via.placeholder.com\/640x480.png\/003344?text=vero","https:\/\/via.placeholder.com\/640x480.png\/00bbee?text=ut"],"price":"161.05","discount_price":null,"coupon_code":null,"display_order":0,"is_featured":true,"is_trending":true,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":1,"name":"Electronics","slug":"electronics"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":21,"title":"Quaerat et earum voluptate et.","slug":"quaerat-et-earum-voluptate-et-6a741ce0cdd31","short_description":"Recusandae provident pariatur et soluta.","full_description":"Sit earum inventore qui atque. Voluptatum ut autem repudiandae laborum quisquam sit. Non ut ullam fugit voluptates occaecati illo.","review":"Aut laboriosam eos et voluptas. Vel sit eveniet labore omnis. Voluptate ab omnis voluptatem quis sint sit molestiae quas.","images":["https:\/\/via.placeholder.com\/640x480.png\/003399?text=mollitia","https:\/\/via.placeholder.com\/640x480.png\/009977?text=aut"],"price":"465.98","discount_price":null,"coupon_code":null,"display_order":0,"is_featured":false,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":4,"name":"Fitness","slug":"fitness"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":23,"title":"Voluptas exercitationem delectus.","slug":"voluptas-exercitationem-delectus-6a741ce0cf64c","short_description":"Voluptas perferendis et rerum rem tempore omnis.","full_description":"Error est magni labore magnam qui itaque eveniet. Vel sint corrupti impedit aut dolores molestiae animi. Magni eveniet id est rerum magnam distinctio repudiandae. Non velit maiores fugiat odit.","review":"Aut eius quidem quos impedit quibusdam. Nihil ut occaecati sequi vel optio accusantium. Esse voluptas odit adipisci omnis dolore autem omnis unde.","images":["https:\/\/via.placeholder.com\/640x480.png\/002277?text=et","https:\/\/via.placeholder.com\/640x480.png\/002244?text=voluptas"],"price":"158.94","discount_price":null,"coupon_code":"SAVE51e","display_order":0,"is_featured":false,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":7,"name":"Travel","slug":"travel"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}},{"id":25,"title":"Porro est aliquid.","slug":"porro-est-aliquid-6a741ce0d09c6","short_description":"Mollitia suscipit rerum aut dolor.","full_description":"Rerum porro eligendi dicta in. Sed vitae sapiente ex in. Harum dolores aut assumenda quis eum reprehenderit.","review":"Reprehenderit id repudiandae sapiente voluptatem molestias. Dolorem aperiam blanditiis earum voluptatem deserunt.","images":["https:\/\/via.placeholder.com\/640x480.png\/00eeff?text=aperiam",null],"price":"371.58","discount_price":"69.25","coupon_code":null,"display_order":0,"is_featured":false,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":5,"name":"Home & Kitchen","slug":"home-kitchen"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}}],"links":{"first":"http:\/\/localhost:8000\/api\/products?page=1","last":"http:\/\/localhost:8000\/api\/products?page=2","prev":null,"next":"http:\/\/localhost:8000\/api\/products?page=2"},"meta":{"current_page":1,"from":1,"last_page":2,"links":[{"url":null,"label":"&laquo; Previous","page":null,"active":false},{"url":"http:\/\/localhost:8000\/api\/products?page=1","label":"1","page":1,"active":true},{"url":"http:\/\/localhost:8000\/api\/products?page=2","label":"2","page":2,"active":false},{"url":"http:\/\/localhost:8000\/api\/products?page=2","label":"Next &raquo;","page":2,"active":false}],"path":"http:\/\/localhost:8000\/api\/products","per_page":20,"to":20,"total":24}}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/products/{product_id}'
+    metadata:
+      custom: []
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Show a single product (public).'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      product_id:
+        custom: []
+        name: product_id
+        description: 'The ID of the product.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      product_id: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"id":1,"title":"Sint voluptatum enim dolores.","slug":"sint-voluptatum-enim-dolores-6a741ce0bcc18","short_description":"Est autem nihil maxime.","full_description":"Sed nesciunt tempora impedit error maiores. Quia ut aut perspiciatis dolores et fugiat quas. Similique consectetur veritatis eveniet.","review":"Quis nostrum dolores et dolores facere. Sit dolor corrupti provident dolorem et necessitatibus modi.","images":["https:\/\/via.placeholder.com\/640x480.png\/00bb88?text=perferendis","https:\/\/via.placeholder.com\/640x480.png\/0000dd?text=sit"],"price":"268.54","discount_price":null,"coupon_code":null,"display_order":0,"is_featured":false,"is_trending":false,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z","category":{"id":4,"name":"Fitness","slug":"fitness"},"influencer":{"id":2,"name":"Test Influencer","username":"testinfluencer","avatar":null}}}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/categories
+    metadata:
+      custom: []
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '[{"id":3,"name":"Beauty","slug":"beauty","icon":null},{"id":6,"name":"Books","slug":"books","icon":null},{"id":1,"name":"Electronics","slug":"electronics","icon":null},{"id":2,"name":"Fashion","slug":"fashion","icon":null},{"id":4,"name":"Fitness","slug":"fitness","icon":null},{"id":8,"name":"Food & Drink","slug":"food-drink","icon":null},{"id":5,"name":"Home & Kitchen","slug":"home-kitchen","icon":null},{"id":7,"name":"Travel","slug":"travel","icon":null}]'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/categories/{category_id}'
+    metadata:
+      custom: []
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      category_id:
+        custom: []
+        name: category_id
+        description: 'The ID of the category.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      category_id: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"id":1,"name":"Electronics","slug":"electronics","description":"Gadgets, devices, and tech accessories","icon":null,"is_active":true,"created_at":"2026-08-06T05:34:24.000000Z","updated_at":"2026-08-06T05:34:24.000000Z"}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
     responseFields: []
     auth: []
     controller: null
@@ -1478,6 +1475,218 @@ endpoints:
           content-type: application/json
           access-control-allow-origin: '*'
         description: null
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/categories
+    metadata:
+      custom: []
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: 'Must not be greater than 255 characters.'
+        required: true
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: ''
+        required: false
+        example: 'Eius et animi quos velit et.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      icon:
+        custom: []
+        name: icon
+        description: 'Must be a valid URL.'
+        required: false
+        example: 'http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: ''
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      name: b
+      description: 'Eius et animi quos velit et.'
+      icon: 'http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html'
+      is_active: false
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: 'api/categories/{category_id}'
+    metadata:
+      custom: []
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      category_id:
+        custom: []
+        name: category_id
+        description: 'The ID of the category.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      category_id: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: ''
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: ''
+        required: false
+        example: 'Eius et animi quos velit et.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      icon:
+        custom: []
+        name: icon
+        description: 'Must be a valid URL.'
+        required: false
+        example: 'http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      description: 'Eius et animi quos velit et.'
+      icon: 'http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html'
+      is_active: true
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/categories/{category_id}'
+    metadata:
+      custom: []
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      category_id:
+        custom: []
+        name: category_id
+        description: 'The ID of the category.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      category_id: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
     responseFields: []
     auth: []
     controller: null

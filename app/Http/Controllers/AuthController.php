@@ -6,6 +6,7 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Traits\ApiResponse;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,8 @@ use Spatie\Permission\Models\Role;
 
 class AuthController extends Controller
 {
+    use ApiResponse;
+
     /**
      * Register a new user (default role: influencer)
      */
@@ -32,10 +35,8 @@ class AuthController extends Controller
                 'password' => Hash::make($validated['password']),
             ]);
 
-            // Find role explicitly with guard
             $role = Role::findByName('influencer', 'web');
             $user->assignRole($role);
-
             $user->profile()->create([]);
 
             return $user;
@@ -45,11 +46,14 @@ class AuthController extends Controller
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        return response()->json([
-            'user'    => new UserResource($user),
-            'token'   => $token,
-            'message' => 'Registration successful. Please verify your email.',
-        ], 201);
+        return $this->successResponse(
+            [
+                'user'  => new UserResource($user),
+                'token' => $token,
+            ],
+            'Registration successful. Please verify your email.',
+            201
+        );
     }
 
     /**
@@ -67,7 +71,6 @@ class AuthController extends Controller
             ]);
         }
 
-
         if (is_null($user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['This account uses Google Sign-In. Please use "Login with Google" or reset your password.'],
@@ -81,21 +84,26 @@ class AuthController extends Controller
         }
 
         if (!$user->hasVerifiedEmail()) {
-            return response()->json([
-                'message' => 'Please verify your email address first.',
-                'requires_verification' => true,
-                'email' => $user->email, // <-- Return email for frontend
-            ], 403);
+            return $this->errorResponse(
+                'Please verify your email address first.',
+                [
+                    'requires_verification' => true,
+                    'email' => $user->email,
+                ],
+                403
+            );
         }
 
         $user->tokens()->delete();
-
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        return response()->json([
-            'user'  => new UserResource($user),
-            'token' => $token,
-        ]);
+        return $this->successResponse(
+            [
+                'user'  => new UserResource($user),
+                'token' => $token,
+            ],
+            'Login successful.'
+        );
     }
 
     /**
@@ -118,9 +126,11 @@ class AuthController extends Controller
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
-            return response()->json([
-                'error' => 'Google authentication failed. Please try again.',
-            ], 400);
+            return $this->errorResponse(
+                'Google authentication failed. Please try again.',
+                null,
+                400
+            );
         }
 
         $user = DB::transaction(function () use ($googleUser) {
@@ -131,7 +141,6 @@ class AuthController extends Controller
             if (!$user) {
                 $user = User::where('email', strtolower($googleUser->email))->first();
                 if ($user) {
-                    // Link google_id to existing account (do NOT update avatar)
                     $user->update(['google_id' => $googleUser->id]);
                 }
             }
@@ -143,17 +152,15 @@ class AuthController extends Controller
                     'email'     => strtolower($googleUser->email),
                     'google_id' => $googleUser->id,
                     'username'  => $this->generateUniqueUsername($googleUser->name),
-                    'password'  => null, // Google-only user
+                    'password'  => null,
                 ]);
 
                 $user->assignRole('influencer');
                 $user->markEmailAsVerified();
-
-                // Create empty profile
                 $user->profile()->create([]);
             }
 
-            // Ensure email is verified (in case of existing unverified user)
+            // Ensure email is verified
             if (!$user->hasVerifiedEmail()) {
                 $user->markEmailAsVerified();
             }
@@ -161,17 +168,17 @@ class AuthController extends Controller
             return $user;
         });
 
-        // Revoke old tokens
         $user->tokens()->delete();
-
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        // Return JSON for frontend (Next.js will handle redirection)
-        return response()->json([
-            'user'     => new UserResource($user),
-            'token'    => $token,
-            'provider' => 'google',
-        ]);
+        return $this->successResponse(
+            [
+                'user'     => new UserResource($user),
+                'token'    => $token,
+                'provider' => 'google',
+            ],
+            'Google login successful.'
+        );
     }
 
     /**
@@ -180,7 +187,7 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
-        return response()->json(['message' => 'Logged out']);
+        return $this->successResponse(null, 'Logged out successfully.');
     }
 
     /**
@@ -188,20 +195,20 @@ class AuthController extends Controller
      */
     public function me(Request $request)
     {
-        return response()->json([
-            'user' => new UserResource($request->user()->load('profile')),
-        ]);
+        $user = $request->user()->load('profile');
+        return $this->successResponse(
+            ['user' => new UserResource($user)],
+            'User retrieved successfully.'
+        );
     }
 
     /**
      * Generate a unique username based on the provided name.
-     * (e.g., "John Doe" → "johndoe", "johndoe1", etc.)
      */
     private function generateUniqueUsername(string $name): string
     {
-        // Remove special characters and spaces, convert to lowercase
         $base = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $name));
-        $base = $base ?: 'user'; // fallback if name is empty
+        $base = $base ?: 'user';
 
         $username = $base;
         $suffix = 1;
