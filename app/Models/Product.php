@@ -78,4 +78,8 @@ class Product extends Model
     {
         return $query->where('influencer_id', $influencerId);
     }
+    public function affiliateLinks()
+    {
+        return $this->hasMany(AffiliateLink::class);
+    }
 }

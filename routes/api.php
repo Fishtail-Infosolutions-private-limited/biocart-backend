@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AffiliateLinkController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CollectionController;
@@ -65,6 +66,13 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
     Route::post('/products/{product}/toggle-active', [ProductController::class, 'toggleActive'])
         ->middleware('role:influencer');
+
+    // ---------- Affiliate Links ----------
+    Route::get('/products/{product}/affiliate-links', [AffiliateLinkController::class, 'index']);
+    Route::post('/products/{product}/affiliate-links', [AffiliateLinkController::class, 'store']);
+    Route::get('/affiliate-links/{affiliateLink}', [AffiliateLinkController::class, 'show']);
+    Route::put('/affiliate-links/{affiliateLink}', [AffiliateLinkController::class, 'update']);
+    Route::delete('/affiliate-links/{affiliateLink}', [AffiliateLinkController::class, 'destroy']);
 
     // Collections
     Route::get('/collections', [CollectionController::class, 'index']);

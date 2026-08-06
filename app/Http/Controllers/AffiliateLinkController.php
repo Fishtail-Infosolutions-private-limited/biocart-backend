@@ -9,7 +9,6 @@ use App\Models\AffiliateLink;
 use App\Models\Product;
 use App\Traits\ApiResponse;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Http\Request;
 
 class AffiliateLinkController extends Controller
 {

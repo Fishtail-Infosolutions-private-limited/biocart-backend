@@ -26,6 +26,7 @@ class ProductResource extends JsonResource
             'is_active' => $this->is_active,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'affiliate_links' => AffiliateLinkResource::collection($this->whenLoaded('affiliateLinks')),
             'category' => $this->whenLoaded('category', function () {
                 return [
                     'id' => $this->category->id,
