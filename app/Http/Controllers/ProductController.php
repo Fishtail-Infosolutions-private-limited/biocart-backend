@@ -107,7 +107,7 @@ class ProductController extends Controller
         }
 
         return $this->successResponse(
-            new ProductResource($product->load(['category', 'influencer'])),
+            new ProductResource($product->load(['category', 'influencer', 'affiliateLinks'])),
             'Product retrieved successfully.'
         );
     }

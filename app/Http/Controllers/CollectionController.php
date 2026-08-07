@@ -12,8 +12,7 @@ use App\Traits\ApiResponse;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\DB;
 
-class CollectionController extends Controller
-{
+class CollectionController extends Controller {
     use ApiResponse, AuthorizesRequests;
 
     /**
@@ -105,8 +104,9 @@ class CollectionController extends Controller
 
         $productIds = $request->product_ids;
 
-        // Get current max display_order in pivot
-        $maxOrder = $collection->products()->max('display_order') ?? 0;
+        $maxOrder = DB::table('collection_product')
+            ->where('collection_id', $collection->id)
+            ->max('display_order') ?? 0;
 
         $pivotData = [];
         foreach ($productIds as $id) {

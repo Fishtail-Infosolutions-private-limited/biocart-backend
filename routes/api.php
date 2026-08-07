@@ -3,6 +3,7 @@
 use App\Http\Controllers\AffiliateLinkController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ClickController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\ProductController;
@@ -43,11 +44,9 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
     // ---------- Products (Influencer + Admin) ----------
-    Route::get('/my-products', [ProductController::class, 'myProducts'])
-        ->middleware('role:influencer');
+    Route::get('/my-products', [ProductController::class, 'myProducts'])->middleware('role:influencer');
 
-    Route::post('/products', [ProductController::class, 'store'])
-        ->middleware('role:influencer');
+    Route::post('/products', [ProductController::class, 'store'])->middleware('role:influencer');
 
     Route::put('/products/{product}', [ProductController::class, 'update'])
         ->middleware('role:influencer|admin');
@@ -58,14 +57,11 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::post('/products/reorder', [ProductController::class, 'reorder'])
         ->middleware('role:influencer');
 
-    Route::post('/products/{product}/toggle-featured', [ProductController::class, 'toggleFeatured'])
-        ->middleware('role:influencer');
+    Route::post('/products/{product}/toggle-featured', [ProductController::class, 'toggleFeatured'])->middleware('role:influencer');
 
-    Route::post('/products/{product}/toggle-trending', [ProductController::class, 'toggleTrending'])
-        ->middleware('role:influencer');
+    Route::post('/products/{product}/toggle-trending', [ProductController::class, 'toggleTrending'])->middleware('role:influencer');
 
-    Route::post('/products/{product}/toggle-active', [ProductController::class, 'toggleActive'])
-        ->middleware('role:influencer');
+    Route::post('/products/{product}/toggle-active', [ProductController::class, 'toggleActive'])->middleware('role:influencer');
 
     // ---------- Affiliate Links ----------
     Route::get('/products/{product}/affiliate-links', [AffiliateLinkController::class, 'index']);
@@ -90,6 +86,9 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 // ---------- Public Product Routes ----------
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{product}', [ProductController::class, 'show']);
+
+Route::get('/click/{affiliateLink}', [ClickController::class, 'track'])->name('click.track');
+
 
 // ---------- Public Category Routes ----------
 Route::get('/categories', [CategoryController::class, 'index']);
