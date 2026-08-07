@@ -6,6 +6,8 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ClickController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\EmailVerificationController;
+use App\Http\Controllers\InfluencerController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Resources\ProductResource;
@@ -83,16 +85,6 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::post('/collections/{collection}/reorder', [CollectionController::class, 'reorderProducts']);
 });
 
-// ---------- Public Product Routes ----------
-Route::get('/products', [ProductController::class, 'index']);
-Route::get('/products/{product}', [ProductController::class, 'show']);
-
-Route::get('/click/{affiliateLink}', [ClickController::class, 'track'])->name('click.track');
-
-
-// ---------- Public Category Routes ----------
-Route::get('/categories', [CategoryController::class, 'index']);
-Route::get('/categories/{category}', [CategoryController::class, 'show']);
 
 // ---------- Admin Only ----------
 Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
@@ -106,3 +98,22 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::put('/categories/{category}', [CategoryController::class, 'update']);
     Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
 });
+
+
+// ---------- Password Reset ----------
+Route::post('/forgot-password', [PasswordResetController::class, 'forgot']);
+Route::post('/reset-password', [PasswordResetController::class, 'reset']);
+Route::post('/verify-reset-token', [PasswordResetController::class, 'verifyToken']);
+
+// ---------- Public Product Routes ----------
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{product}', [ProductController::class, 'show']);
+
+Route::get('/click/{affiliateLink}', [ClickController::class, 'track'])->name('click.track');
+
+// ---------- Public Category Routes ----------
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/categories/{category}', [CategoryController::class, 'show']);
+
+// ---------- Public Collection Routes ----------
+Route::get('/influencers/{username}', [InfluencerController::class, 'show']);
