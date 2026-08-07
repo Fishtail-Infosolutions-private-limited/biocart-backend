@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\AffiliateLinkController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
@@ -15,7 +16,7 @@ use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
-// ----------- Auth ----------
+// ========================= Auth ============================
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
@@ -43,7 +44,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update']);
 });
 
-// ----------- Verified & Role-based Routes ----------
+// ========================= Verified & Role-based Routes ======================
 Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
     // ---------- Products (Influencer + Admin) ----------
@@ -98,7 +99,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 });
 
 
-// ---------- Admin Only ----------
+// ================= Admin Only ===================
 Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     // Admin product list
     Route::get('/admin/products', function () {
@@ -112,6 +113,32 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
 });
 
 
+// ---------- Admin dashboard and management routes ----------
+Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
+    // Dashboard
+    Route::get('/dashboard', [AdminController::class, 'dashboard']);
+
+    // User Management
+    Route::get('/users', [AdminController::class, 'users']);
+    Route::get('/users/{user}', [AdminController::class, 'showUser']);
+    Route::post('/users/influencer', [AdminController::class, 'createInfluencer']);
+    Route::put('/users/{user}/suspend', [AdminController::class, 'suspendUser']);
+    Route::delete('/users/{user}', [AdminController::class, 'deleteUser']);
+    Route::put('/users/{user}/role', [AdminController::class, 'updateRole']);
+
+    // Product Management
+    Route::get('/products', [AdminController::class, 'products']);
+    Route::delete('/products/{product}', [AdminController::class, 'deleteProduct']);
+
+    // Analytics
+    Route::get('/analytics', [AdminController::class, 'analytics']);
+    Route::get('/activity-logs', [AdminController::class, 'activityLogs']);
+});
+
+
+
+
+//==================== public routes=======================
 // ---------- Password Reset ----------
 Route::post('/forgot-password', [PasswordResetController::class, 'forgot']);
 Route::post('/reset-password', [PasswordResetController::class, 'reset']);
