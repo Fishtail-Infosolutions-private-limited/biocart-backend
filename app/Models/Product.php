@@ -82,4 +82,9 @@ class Product extends Model
     {
         return $this->hasMany(AffiliateLink::class);
     }
+
+    public function clicks()
+    {
+        return $this->hasMany(Click::class);
+    }
 }

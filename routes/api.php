@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AffiliateLinkController;
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ClickController;
@@ -83,6 +84,17 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::post('/collections/{collection}/products', [CollectionController::class, 'addProducts']);
     Route::delete('/collections/{collection}/products/{productId}', [CollectionController::class, 'removeProduct']);
     Route::post('/collections/{collection}/reorder', [CollectionController::class, 'reorderProducts']);
+
+
+
+    // Analytics influencer
+    Route::get('/analytics', [AnalyticsController::class, 'index']);
+    Route::get('/analytics/products', [AnalyticsController::class, 'productAnalytics']);
+    Route::get('/analytics/daily', [AnalyticsController::class, 'dailyAnalytics']);
+    Route::get('/analytics/stores', [AnalyticsController::class, 'storeAnalytics']);
+    Route::get('/analytics/top-products', [AnalyticsController::class, 'topProducts']);
+    Route::get('/analytics/countries', [AnalyticsController::class, 'countryAnalytics']);
+    Route::get('/analytics/devices', [AnalyticsController::class, 'deviceAnalytics']);
 });
 
 
