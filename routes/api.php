@@ -4,10 +4,12 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\AffiliateLinkController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BannerController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ClickController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\EmailVerificationController;
+use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\InfluencerController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProductController;
@@ -124,7 +126,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::post('/users/influencer', [AdminController::class, 'createInfluencer']);
     Route::put('/users/{user}/suspend', [AdminController::class, 'suspendUser']);
     Route::delete('/users/{user}', [AdminController::class, 'deleteUser']);
-    Route::put('/users/{user}/role', [AdminController::class, 'updateRole']);
+    //role update will be added later
+    // Route::put('/users/{user}/role', [AdminController::class, 'updateRole']);
 
     // Product Management
     Route::get('/products', [AdminController::class, 'products']);
@@ -136,6 +139,13 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
 });
 
 
+
+// ---------- Admin Banner Management ----------
+Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
+    Route::post('/banners', [BannerController::class, 'store']);
+    Route::put('/banners/{banner}', [BannerController::class, 'update']);
+    Route::delete('/banners/{banner}', [BannerController::class, 'destroy']);
+});
 
 
 //==================== public routes=======================
@@ -156,3 +166,7 @@ Route::get('/categories/{category}', [CategoryController::class, 'show']);
 
 // ---------- Public Collection Routes ----------
 Route::get('/influencers/{username}', [InfluencerController::class, 'show']);
+
+
+Route::get('/banners', [BannerController::class, 'index']);
+Route::get('/home', [HomepageController::class, 'index']);

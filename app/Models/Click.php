@@ -29,4 +29,8 @@ class Click extends Model
     {
         return $this->belongsTo(User::class, 'influencer_id');
     }
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'influencer_id');
+    }
 }

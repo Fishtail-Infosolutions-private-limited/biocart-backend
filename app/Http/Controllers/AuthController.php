@@ -71,6 +71,12 @@ class AuthController extends Controller
             ]);
         }
 
+        if (!$user->is_active) {
+            throw ValidationException::withMessages([
+                'email' => ['Your account has been suspended. Please contact support.'],
+            ]);
+        }
+        
         if (is_null($user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['This account uses Google Sign-In. Please use "Login with Google" or reset your password.'],
@@ -171,14 +177,20 @@ class AuthController extends Controller
         $user->tokens()->delete();
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        return $this->successResponse(
-            [
-                'user'     => new UserResource($user),
-                'token'    => $token,
-                'provider' => 'google',
-            ],
-            'Google login successful.'
-        );
+        if (request()->wantsJson() || request()->ajax()) {
+            return $this->successResponse(
+                [
+                    'user'     => new UserResource($user),
+                    'token'    => $token,
+                    'provider' => 'google',
+                ],
+                'Google login successful.'
+            );
+        }
+
+        $frontendUrl = env('APP_FRONTEND_URL', 'http://localhost:3000');
+        $userData = json_encode(new UserResource($user));
+        return redirect($frontendUrl . '/auth/google/callback?token=' . $token . '&user=' . urlencode($userData));
     }
 
     /**
