@@ -44,6 +44,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile', [ProfileController::class, 'update']);
     Route::patch('/profile', [ProfileController::class, 'update']);
+    Route::post('/change-password', [AuthController::class, 'changePassword']);
 });
 
 // ========================= Verified & Role-based Routes ======================
@@ -166,7 +167,6 @@ Route::get('/categories/{category}', [CategoryController::class, 'show']);
 
 // ---------- Public Collection Routes ----------
 Route::get('/influencers/{username}', [InfluencerController::class, 'show']);
-
 
 Route::get('/banners', [BannerController::class, 'index']);
 Route::get('/home', [HomepageController::class, 'index']);

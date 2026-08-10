@@ -11,40 +11,31 @@ class EmailVerificationController extends Controller
 {
     public function verify(Request $request, $id, $hash)
     {
+        $frontendUrl = env('APP_FRONTEND_URL', 'http://localhost:3000');
         $user = User::find($id);
 
         if (!$user) {
-            return response()->json([
-                'message' => 'User not found.',
-            ], 404);
+            return redirect($frontendUrl . '/email/verify/' . $id . '/' . $hash . '?status=error&message=' . urlencode('User not found.'));
         }
 
         // Verify the hash matches the user's email
         if (!hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
-            return response()->json([
-                'message' => 'Invalid verification link.',
-            ], 400);
+            return redirect($frontendUrl . '/email/verify/' . $id . '/' . $hash . '?status=error&message=' . urlencode('Invalid verification link.'));
         }
 
         if ($request->has('expires') && now()->timestamp > (int) $request->expires) {
-            return response()->json([
-                'message' => 'Verification link has expired. Please request a new one.',
-            ], 400);
+            return redirect($frontendUrl . '/email/verify/' . $id . '/' . $hash . '?status=expired&message=' . urlencode('Verification link has expired. Please request a new one.'));
         }
 
         if ($user->hasVerifiedEmail()) {
-            return response()->json([
-                'message' => 'Email already verified.',
-            ]);
+            return redirect($frontendUrl . '/email/verify/' . $id . '/' . $hash . '?status=already_verified&message=' . urlencode('Email already verified.'));
         }
 
         if ($user->markEmailAsVerified()) {
             event(new Verified($user));
         }
 
-        return response()->json([
-            'message' => 'Email verified successfully.',
-        ]);
+        return redirect($frontendUrl . '/email/verify/' . $id . '/' . $hash . '?status=success&message=' . urlencode('Email verified successfully.'));
     }
 
     public function resend(Request $request)

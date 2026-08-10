@@ -16,20 +16,20 @@ class UpdateProfileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'           => 'sometimes|string|max:255',
+            'name'=> 'sometimes|string|max:255',
             'username'       => [
                 'sometimes',
                 'string',
                 'max:255',
                 Rule::unique('users')->ignore($this->user()->id),
             ],
-            'avatar'         => 'sometimes|nullable|string|url',
-            'bio'            => 'sometimes|nullable|string|max:500',
-            'category'       => 'sometimes|nullable|string|max:255',
-            'contact_email'  => 'sometimes|nullable|email|max:255',
-            'social_links'   => 'sometimes|nullable|array',
+            'avatar' => 'sometimes|nullable|string|url',
+            'bio' => 'sometimes|nullable|string|max:500',
+            'category' => 'sometimes|nullable|string|max:255',
+            'contact_email' => 'sometimes|nullable|email|max:255',
+            'social_links' => 'sometimes|nullable|array',
             'social_links.*' => 'nullable|string|url',
-            'cover_image'    => 'sometimes|nullable|string|url',
+            'cover_image' => 'sometimes|nullable|string|url',
         ];
     }
 

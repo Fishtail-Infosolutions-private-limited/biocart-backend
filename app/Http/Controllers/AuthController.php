@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ChangePasswordRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
@@ -228,5 +229,34 @@ class AuthController extends Controller
             $username = $base . $suffix++;
         }
         return $username;
+    }
+    
+    public function changePassword(ChangePasswordRequest $request) {
+        $user = $request->user();
+
+    // Check if user has a password (Google-only users don't)
+        if (is_null($user->password)) {
+            return $this->errorResponse(
+                'This account uses Google Login. Please use "Forgot Password" instead.',
+                null,
+                400
+            );
+        }
+
+        // Verify current password
+        if (!Hash::check($request->current_password, $user->password)) {
+            return $this->errorResponse(
+                'Current password is incorrect.',
+                null,
+                400
+            );
+        }
+
+        // Update password
+        $user->password = Hash::make($request->new_password);
+        $user->save();
+
+
+    return $this->successResponse(null, 'Password changed successfully.');
     }
 }

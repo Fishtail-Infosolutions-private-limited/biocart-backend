@@ -25,6 +25,7 @@ class UserResource extends JsonResource
                     'cover_image'  => $this->profile->cover_image,
                 ];
             }),
+            'products'   => ProductResource::collection($this->whenLoaded('products')),
             'email_verified_at' => $this->email_verified_at,
             'created_at' => $this->created_at,
         ];
