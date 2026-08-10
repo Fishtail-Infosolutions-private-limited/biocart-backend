@@ -47,6 +47,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/change-password', [AuthController::class, 'changePassword']);
 });
 
+
+
+
 // ========================= Verified & Role-based Routes ======================
 Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
