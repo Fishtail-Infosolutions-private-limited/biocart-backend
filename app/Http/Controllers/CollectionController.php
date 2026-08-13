@@ -115,6 +115,8 @@ class CollectionController extends Controller {
 
         $collection->products()->syncWithoutDetaching($pivotData);
 
+        $collection->unsetRelation('products');
+
         return $this->successResponse(
             new CollectionResource($collection->load('products')),
             'Products added to collection successfully.'
@@ -129,6 +131,8 @@ class CollectionController extends Controller {
         $this->authorize('update', $collection);
 
         $collection->products()->detach($productId);
+
+        $collection->unsetRelation('products');
 
         return $this->successResponse(
             new CollectionResource($collection->load('products')),
@@ -159,6 +163,8 @@ class CollectionController extends Controller {
                 );
             }
         });
+
+        $collection->unsetRelation('products');
 
         return $this->successResponse(
             new CollectionResource($collection->load('products')),

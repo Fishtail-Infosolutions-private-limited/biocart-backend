@@ -30,7 +30,7 @@ class Collection extends Model
     {
         return $this->belongsToMany(Product::class)
             ->withPivot('display_order')
-            ->orderBy('display_order');
+            ->orderByPivot('display_order', 'asc');
     }
 
     // Auto-generate slug

@@ -161,7 +161,6 @@ Route::post('/verify-reset-token', [PasswordResetController::class, 'verifyToken
 // ---------- Public Product Routes ----------
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{product}', [ProductController::class, 'show']);
-
 Route::get('/click/{affiliateLink}', [ClickController::class, 'track'])->name('click.track');
 
 // ---------- Public Category Routes ----------

@@ -20,10 +20,17 @@ class ProductResource extends JsonResource
             'price' => $this->price,
             'discount_price' => $this->discount_price,
             'coupon_code' => $this->coupon_code,
-            'display_order' => $this->display_order,
+            'display_order' => isset($this->pivot->display_order) ? (int)$this->pivot->display_order : $this->display_order,
             'is_featured' => $this->is_featured,
             'is_trending' => $this->is_trending,
             'is_active' => $this->is_active,
+            'pivot' => $this->when(isset($this->pivot), function () {
+                return [
+                    'collection_id' => $this->pivot->collection_id ?? null,
+                    'product_id' => $this->pivot->product_id ?? null,
+                    'display_order' => isset($this->pivot->display_order) ? (int)$this->pivot->display_order : null,
+                ];
+            }),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'affiliate_links' => AffiliateLinkResource::collection($this->whenLoaded('affiliateLinks')),

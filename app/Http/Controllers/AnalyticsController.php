@@ -29,24 +29,15 @@ class AnalyticsController extends Controller
         $totalClicks = Click::where('influencer_id', $influencerId)
             ->where('created_at', '>=', $startDate)
             ->count();
-
-        // Unique visitors (by IP)
         $uniqueVisitors = Click::where('influencer_id', $influencerId)
             ->where('created_at', '>=', $startDate)
             ->distinct('ip_address')
             ->count('ip_address');
-
-        // Click-through rate (CTR) - total products / total clicks
         $totalProducts = Product::where('influencer_id', $influencerId)
             ->where('is_active', true)
             ->count();
-
         $ctr = $totalProducts > 0 ? round(($totalClicks / $totalProducts) * 100, 2) : 0;
-
-        // Average clicks per day
         $avgClicksPerDay = $days > 0 ? round($totalClicks / $days, 2) : 0;
-
-        // Total clicks per affiliate link (store performance summary)
         $storePerformance = Click::where('clicks.influencer_id', $influencerId)
             ->where('clicks.created_at', '>=', $startDate)
             ->join('affiliate_links', 'clicks.affiliate_link_id', '=', 'affiliate_links.id')
