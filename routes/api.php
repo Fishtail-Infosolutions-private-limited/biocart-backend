@@ -14,6 +14,7 @@ use App\Http\Controllers\InfluencerController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SearchController;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
@@ -172,3 +173,4 @@ Route::get('/influencers/{username}', [InfluencerController::class, 'show']);
 
 Route::get('/banners', [BannerController::class, 'index']);
 Route::get('/home', [HomepageController::class, 'index']);
+Route::get('/search', [SearchController::class, 'search']);

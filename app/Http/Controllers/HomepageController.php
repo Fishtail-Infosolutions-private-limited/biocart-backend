@@ -21,7 +21,7 @@ class HomepageController extends Controller
     public function index()
     {
         // Cache for 5 minutes (300 seconds)
-        $data = Cache::remember('homepage_data', 300, function () {
+        $data = Cache::remember('homepage_data', 150, function () {
 
             $banners = Banner::active()
                 ->orderBy('display_order')
