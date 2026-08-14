@@ -4,8 +4,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\AffiliateLinkResource;
 use App\Http\Resources\ProductResource;
 use App\Http\Resources\UserResource;
+use App\Models\AffiliateLink;
 use App\Models\Click;
 use App\Models\Product;
 use App\Models\User;
@@ -422,5 +424,213 @@ class AdminController extends Controller
                 'days' => $days,
             ],
         ], 'Activity logs retrieved successfully.');
+    }
+    public function influencerProducts(Request $request, User $user)
+    {
+        $query = Product::with(['category'])
+            ->where('influencer_id', $user->id);
+
+        // Apply filters
+        if ($request->has('search')) {
+            $query->where('title', 'ILIKE', "%{$request->search}%");
+        }
+        if ($request->has('is_active')) {
+            $query->where('is_active', filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN));
+        }
+        if ($request->has('is_featured')) {
+            $query->where('is_featured', filter_var($request->is_featured, FILTER_VALIDATE_BOOLEAN));
+        }
+        if ($request->has('is_trending')) {
+            $query->where('is_trending', filter_var($request->is_trending, FILTER_VALIDATE_BOOLEAN));
+        }
+
+        $products = $query->orderBy('display_order', 'asc')->paginate($request->per_page ?? 20);
+
+        return $this->successResponse(
+            ProductResource::collection($products),
+            'Products retrieved successfully.'
+        );
+    }
+
+    /**
+     * Get all collections of a specific influencer (admin).
+     */
+    public function influencerCollections(User $user)
+    {
+        $collections = Collection::where('influencer_id', $user->id)
+            ->orderBy('display_order')
+            ->get();
+
+        return $this->successResponse(
+            CollectionResource::collection($collections),
+            'Collections retrieved successfully.'
+        );
+    }
+
+    /**
+     * Get affiliate links of any product (admin).
+     */
+    public function productAffiliateLinks(Product $product)
+    {
+        $links = $product->affiliateLinks;
+
+        return $this->successResponse(
+            AffiliateLinkResource::collection($links),
+            'Affiliate links retrieved successfully.'
+        );
+    }
+
+    /**
+     * Admin update any product (full control).
+     */
+    public function adminUpdateProduct(Request $request, Product $product)
+    {
+        $validated = $request->validate([
+            'title' => 'sometimes|string|max:255',
+            'category_id' => 'nullable|exists:categories,id',
+            'short_description' => 'nullable|string|max:500',
+            'full_description' => 'nullable|string',
+            'review' => 'nullable|string',
+            'images' => 'nullable|array|max:10',
+            'images.*' => 'nullable|url',
+            'price' => 'nullable|numeric|min:0',
+            'discount_price' => 'nullable|numeric|min:0|lt:price',
+            'coupon_code' => 'nullable|string|max:50',
+            'display_order' => 'nullable|integer|min:0',
+            'is_featured' => 'nullable|boolean',
+            'is_trending' => 'nullable|boolean',
+            'is_active' => 'nullable|boolean',
+        ]);
+
+        $product->update($validated);
+
+        return $this->successResponse(
+            new ProductResource($product->load('category')),
+            'Product updated successfully.'
+        );
+    }
+
+    /**
+     * Admin delete any product.
+     */
+    public function adminDeleteProduct(Product $product)
+    {
+        $product->delete();
+
+        return $this->successResponse(null, 'Product deleted successfully.');
+    }
+
+    /**
+     * Admin toggle featured for any product.
+     */
+    public function adminToggleFeatured(Product $product)
+    {
+        $product->is_featured = !$product->is_featured;
+        $product->save();
+
+        return $this->successResponse(
+            new ProductResource($product),
+            $product->is_featured ? 'Product marked as featured.' : 'Product unmarked as featured.'
+        );
+    }
+
+    /**
+     * Admin toggle trending for any product.
+     */
+    public function adminToggleTrending(Product $product)
+    {
+        $product->is_trending = !$product->is_trending;
+        $product->save();
+
+        return $this->successResponse(
+            new ProductResource($product),
+            $product->is_trending ? 'Product marked as trending.' : 'Product unmarked as trending.'
+        );
+    }
+
+    /**
+     * Admin toggle active for any product.
+     */
+    public function adminToggleActive(Product $product)
+    {
+        $product->is_active = !$product->is_active;
+        $product->save();
+
+        return $this->successResponse(
+            new ProductResource($product),
+            $product->is_active ? 'Product activated.' : 'Product hidden.'
+        );
+    }
+
+    /**
+     * Admin create product for an influencer.
+     */
+    public function adminCreateProduct(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'category_id' => 'nullable|exists:categories,id',
+            'short_description' => 'nullable|string|max:500',
+            'full_description' => 'nullable|string',
+            'review' => 'nullable|string',
+            'images' => 'nullable|array|max:10',
+            'images.*' => 'nullable|url',
+            'price' => 'nullable|numeric|min:0',
+            'discount_price' => 'nullable|numeric|min:0|lt:price',
+            'coupon_code' => 'nullable|string|max:50',
+            'is_featured' => 'nullable|boolean',
+            'is_trending' => 'nullable|boolean',
+            'is_active' => 'nullable|boolean',
+        ]);
+
+        $maxOrder = Product::where('influencer_id', $user->id)->max('display_order') ?? 0;
+
+        $product = Product::create([
+            ...$validated,
+            'influencer_id' => $user->id,
+            'display_order' => $maxOrder + 1,
+        ]);
+
+        return $this->successResponse(
+            new ProductResource($product->load('category')),
+            'Product created successfully.',
+            201
+        );
+    }
+
+    /**
+     * Admin update affiliate link.
+     */
+    public function adminUpdateAffiliateLink(Request $request, AffiliateLink $affiliateLink)
+    {
+        $validated = $request->validate([
+            'store_name' => 'sometimes|string|max:255',
+            'store_logo' => 'nullable|string|url',
+            'affiliate_url' => 'sometimes|string|url',
+            'is_primary' => 'nullable|boolean',
+        ]);
+
+        if (!empty($validated['is_primary'])) {
+            $affiliateLink->product->affiliateLinks()
+                ->where('id', '!=', $affiliateLink->id)
+                ->update(['is_primary' => false]);
+        }
+
+        $affiliateLink->update($validated);
+
+        return $this->successResponse(
+            new AffiliateLinkResource($affiliateLink),
+            'Affiliate link updated successfully.'
+        );
+    }
+
+    /**
+     * Admin delete affiliate link.
+     */
+    public function adminDeleteAffiliateLink(AffiliateLink $affiliateLink)
+    {
+        $affiliateLink->delete();
+
+        return $this->successResponse(null, 'Affiliate link deleted successfully.');
     }
 }

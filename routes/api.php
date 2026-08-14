@@ -136,6 +136,24 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     // Analytics
     Route::get('/analytics', [AdminController::class, 'analytics']);
     Route::get('/activity-logs', [AdminController::class, 'activityLogs']);
+
+    //Influencer Management
+    // ---------- Admin Manage Influencer Products and Collections ----------
+    Route::get('/users/{user}/products', [AdminController::class, 'influencerProducts']);
+    Route::get('/users/{user}/collections', [AdminController::class, 'influencerCollections']);
+    Route::post('/users/{user}/products', [AdminController::class, 'adminCreateProduct']);
+
+    // ---------- Admin Manage Any Product ----------
+    Route::put('/products/{product}', [AdminController::class, 'adminUpdateProduct']);
+    Route::delete('/products/{product}', [AdminController::class, 'adminDeleteProduct']);
+    Route::post('/products/{product}/toggle-featured', [AdminController::class, 'adminToggleFeatured']);
+    Route::post('/products/{product}/toggle-trending', [AdminController::class, 'adminToggleTrending']);
+    Route::post('/products/{product}/toggle-active', [AdminController::class, 'adminToggleActive']);
+
+    // ---------- Admin Manage Affiliate Links ----------
+    Route::get('/products/{product}/affiliate-links', [AdminController::class, 'productAffiliateLinks']);
+    Route::put('/affiliate-links/{affiliateLink}', [AdminController::class, 'adminUpdateAffiliateLink']);
+    Route::delete('/affiliate-links/{affiliateLink}', [AdminController::class, 'adminDeleteAffiliateLink']);
 });
 
 
