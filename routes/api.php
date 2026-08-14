@@ -48,9 +48,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/change-password', [AuthController::class, 'changePassword']);
 });
 
-
-
-
 // ========================= Verified & Role-based Routes ======================
 Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
@@ -92,8 +89,6 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::post('/collections/{collection}/products', [CollectionController::class, 'addProducts']);
     Route::delete('/collections/{collection}/products/{productId}', [CollectionController::class, 'removeProduct']);
     Route::post('/collections/{collection}/reorder', [CollectionController::class, 'reorderProducts']);
-
-
 
     // Analytics influencer
     Route::get('/analytics', [AnalyticsController::class, 'index']);

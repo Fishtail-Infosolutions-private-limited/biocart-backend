@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Http\Resources\InfluencerStorefrontResource;
@@ -14,8 +15,7 @@ class InfluencerController extends Controller
      */
     public function show($username)
     {
-        // Find the user by username, ensure they have the 'influencer' role
-        $user = User::with(['profile', 'products', 'collections'])
+        $user = User::with(['profile'])
             ->where('username', $username)
             ->whereHas('roles', function ($query) {
                 $query->where('name', 'influencer');

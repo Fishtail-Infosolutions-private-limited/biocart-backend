@@ -57,17 +57,17 @@ class HomepageController extends Controller
                 ->get(['id', 'title', 'price', 'images', 'category_id'])
                 ->toArray(); // ← Convert to array
 
-            $categories = Category::where('is_active', true)
-                ->orderBy('name')
-                ->get(['id', 'name', 'slug'])
-                ->toArray(); // ← Convert to array
+            // $categories = Category::where('is_active', true)
+            //     ->orderBy('name')
+            //     ->get(['id', 'name', 'slug'])
+            //     ->toArray(); 
 
             return [
                 'banners'           => $banners,
                 'top_influencers'   => $topInfluencers,
                 'trending_products' => $trendingProducts,
                 'featured_products' => $featuredProducts,
-                'categories'        => $categories,
+                // 'categories'        => $categories,
             ];
         });
 
