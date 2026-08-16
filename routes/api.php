@@ -46,8 +46,8 @@ Route::get('/home', [HomepageController::class, 'index']);
 Route::get('/search', [SearchController::class, 'search']);
 
 // --------- Public Collections ---------
-Route::get('/collections', [CollectionController::class, 'publicIndex']);
-Route::get('/collections/{collection}', [CollectionController::class, 'publicShow']);
+Route::get('/public/collections', [CollectionController::class, 'publicIndex']);
+Route::get('/public/collections/{collection}', [CollectionController::class, 'publicShow']);
 
 
 
