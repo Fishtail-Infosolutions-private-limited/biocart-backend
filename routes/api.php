@@ -15,11 +15,9 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
-use App\Http\Resources\ProductResource;
-use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
-// ========================= Auth ============================
+// ========================= AUTH ============================
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
@@ -48,28 +46,26 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/change-password', [AuthController::class, 'changePassword']);
 });
 
-// ========================= Verified & Role-based Routes ======================
+// ========================= VERIFIED & ROLE-BASED ROUTES =========================
 Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
-    // ---------- Products (Influencer + Admin) ----------
+    // ---------- Products ----------
     Route::get('/my-products', [ProductController::class, 'myProducts'])->middleware('role:influencer');
-
     Route::post('/products', [ProductController::class, 'store'])->middleware('role:influencer');
-
     Route::put('/products/{product}', [ProductController::class, 'update'])
         ->middleware('role:influencer|admin');
-
     Route::delete('/products/{product}', [ProductController::class, 'destroy'])
         ->middleware('role:influencer|admin');
-
     Route::post('/products/reorder', [ProductController::class, 'reorder'])
         ->middleware('role:influencer');
 
-    Route::post('/products/{product}/toggle-featured', [ProductController::class, 'toggleFeatured'])->middleware('role:influencer');
-
-    Route::post('/products/{product}/toggle-trending', [ProductController::class, 'toggleTrending'])->middleware('role:influencer');
-
-    Route::post('/products/{product}/toggle-active', [ProductController::class, 'toggleActive'])->middleware('role:influencer');
+    // ---------- Product Toggles ----------
+    Route::post('/products/{product}/toggle-featured', [ProductController::class, 'toggleFeatured'])
+        ->middleware('role:influencer');
+    Route::post('/products/{product}/toggle-trending', [ProductController::class, 'toggleTrending'])
+        ->middleware('role:influencer');
+    Route::post('/products/{product}/toggle-active', [ProductController::class, 'toggleActive'])
+        ->middleware('role:influencer');
 
     // ---------- Affiliate Links ----------
     Route::get('/products/{product}/affiliate-links', [AffiliateLinkController::class, 'index']);
@@ -78,19 +74,19 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::put('/affiliate-links/{affiliateLink}', [AffiliateLinkController::class, 'update']);
     Route::delete('/affiliate-links/{affiliateLink}', [AffiliateLinkController::class, 'destroy']);
 
-    // Collections
+    // ---------- Collections ----------
     Route::get('/collections', [CollectionController::class, 'index']);
     Route::post('/collections', [CollectionController::class, 'store']);
     Route::get('/collections/{collection}', [CollectionController::class, 'show']);
     Route::put('/collections/{collection}', [CollectionController::class, 'update']);
     Route::delete('/collections/{collection}', [CollectionController::class, 'destroy']);
 
-    // Collection products management
+    // ---------- Collection Products ----------
     Route::post('/collections/{collection}/products', [CollectionController::class, 'addProducts']);
     Route::delete('/collections/{collection}/products/{productId}', [CollectionController::class, 'removeProduct']);
     Route::post('/collections/{collection}/reorder', [CollectionController::class, 'reorderProducts']);
 
-    // Analytics influencer
+    // ---------- Influencer Analytics ----------
     Route::get('/analytics', [AnalyticsController::class, 'index']);
     Route::get('/analytics/products', [AnalyticsController::class, 'productAnalytics']);
     Route::get('/analytics/daily', [AnalyticsController::class, 'dailyAnalytics']);
@@ -100,47 +96,33 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::get('/analytics/devices', [AnalyticsController::class, 'deviceAnalytics']);
 });
 
-
-// ================= Admin Only ===================
-Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
-    // Admin product list
-    Route::get('/admin/products', function () {
-        return ProductResource::collection(Product::with('influencer')->paginate(20));
-    });
-
-    // Category Management (Admin only)
-    Route::post('/categories', [CategoryController::class, 'store']);
-    Route::put('/categories/{category}', [CategoryController::class, 'update']);
-    Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
-});
-
-
-// ---------- Admin dashboard and management routes ----------
+// ========================= ADMIN ONLY =========================
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
-    // Dashboard
+
+    // ---------- Dashboard ----------
     Route::get('/dashboard', [AdminController::class, 'dashboard']);
 
-    // User Management
+    // ---------- User Management ----------
     Route::get('/users', [AdminController::class, 'users']);
     Route::get('/users/{user}', [AdminController::class, 'showUser']);
     Route::post('/users/influencer', [AdminController::class, 'createInfluencer']);
     Route::put('/users/{user}/suspend', [AdminController::class, 'suspendUser']);
     Route::delete('/users/{user}', [AdminController::class, 'deleteUser']);
-    //role update will be added later
-    // Route::put('/users/{user}/role', [AdminController::class, 'updateRole']);
+    Route::put('/users/{user}/role', [AdminController::class, 'updateRole']);
 
-    // Product Management
+    Route::get('/users/{user}/profile', [AdminController::class, 'showInfluencerProfile']);
+    Route::put('/users/{user}/profile', [AdminController::class, 'updateInfluencerProfile']);
+    Route::post('/users/{user}/reset-password', [AdminController::class, 'resetInfluencerPassword']);
+
+    // ---------- Admin Product Management ----------
     Route::get('/products', [AdminController::class, 'products']);
     Route::delete('/products/{product}', [AdminController::class, 'deleteProduct']);
 
-    // Analytics
-    Route::get('/analytics', [AdminController::class, 'analytics']);
-    Route::get('/activity-logs', [AdminController::class, 'activityLogs']);
-
-    //Influencer Management
-    // ---------- Admin Manage Influencer Products and Collections ----------
+    // ---------- Admin Influencer Content ----------
     Route::get('/users/{user}/products', [AdminController::class, 'influencerProducts']);
     Route::get('/users/{user}/collections', [AdminController::class, 'influencerCollections']);
+
+    // ---------- Admin Create Product for Influencer ----------
     Route::post('/users/{user}/products', [AdminController::class, 'adminCreateProduct']);
 
     // ---------- Admin Manage Any Product ----------
@@ -152,21 +134,38 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
 
     // ---------- Admin Manage Affiliate Links ----------
     Route::get('/products/{product}/affiliate-links', [AdminController::class, 'productAffiliateLinks']);
+    Route::post('/products/{product}/affiliate-links', [AdminController::class, 'adminCreateAffiliateLink']);
     Route::put('/affiliate-links/{affiliateLink}', [AdminController::class, 'adminUpdateAffiliateLink']);
     Route::delete('/affiliate-links/{affiliateLink}', [AdminController::class, 'adminDeleteAffiliateLink']);
-});
 
+    // ---------- Admin Manage Collections ----------
+    Route::post('/users/{user}/collections', [AdminController::class, 'adminCreateCollection']);
+    Route::put('/collections/{collection}', [AdminController::class, 'adminUpdateCollection']);
+    Route::delete('/collections/{collection}', [AdminController::class, 'adminDeleteCollection']);
+    Route::post('/collections/{collection}/products', [AdminController::class, 'adminAddProductsToCollection']);
+    Route::delete('/collections/{collection}/products/{productId}', [AdminController::class, 'adminRemoveProductFromCollection']);
+    Route::post('/collections/{collection}/reorder', [AdminController::class, 'adminReorderCollectionProducts']);
 
+    // ---------- Admin Category Management ----------
+    Route::post('/categories', [CategoryController::class, 'store']);
+    Route::put('/categories/{category}', [CategoryController::class, 'update']);
+    Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
 
-// ---------- Admin Banner Management ----------
-Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
+    // ---------- Admin Banner Management ----------
     Route::post('/banners', [BannerController::class, 'store']);
     Route::put('/banners/{banner}', [BannerController::class, 'update']);
     Route::delete('/banners/{banner}', [BannerController::class, 'destroy']);
+
+    // ---------- Admin Analytics ----------
+    Route::get('/analytics', [AdminController::class, 'analytics']);
+    Route::get('/activity-logs', [AdminController::class, 'activityLogs']);
+
+
+    // Admin reorder all products for an influencer
+    Route::post('/users/{user}/products/reorder', [AdminController::class, 'adminReorderProducts']);
 });
 
-
-//==================== public routes=======================
+// ========================= PUBLIC ROUTES =========================
 // ---------- Password Reset ----------
 Route::post('/forgot-password', [PasswordResetController::class, 'forgot']);
 Route::post('/reset-password', [PasswordResetController::class, 'reset']);
@@ -181,9 +180,13 @@ Route::get('/click/{affiliateLink}', [ClickController::class, 'track'])->name('c
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{category}', [CategoryController::class, 'show']);
 
-// ---------- Public Collection Routes ----------
+// ---------- Public Influencer Storefront ----------
 Route::get('/influencers/{username}', [InfluencerController::class, 'show']);
 
+// ---------- Public Banners & Homepage ----------
 Route::get('/banners', [BannerController::class, 'index']);
 Route::get('/home', [HomepageController::class, 'index']);
+
+// ---------- Public Search ----------
 Route::get('/search', [SearchController::class, 'search']);
+
