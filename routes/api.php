@@ -56,8 +56,8 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
 // Google OAuth
-Route::get('/auth/google/redirect', [AuthController::class, 'googleRedirect']);
-Route::get('/auth/google/callback', [AuthController::class, 'googleCallback']);
+// Route::get('/auth/google/redirect', [AuthController::class, 'googleRedirect']);
+// Route::get('/auth/google/callback', [AuthController::class, 'googleCallback']);
 
 // Email Verification
 Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
