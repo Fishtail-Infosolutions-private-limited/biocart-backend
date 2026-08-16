@@ -17,6 +17,40 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
+
+
+
+// ========================= PUBLIC ROUTES =========================
+// ---------- Password Reset ----------
+Route::post('/forgot-password', [PasswordResetController::class, 'forgot']);
+Route::post('/reset-password', [PasswordResetController::class, 'reset']);
+Route::post('/verify-reset-token', [PasswordResetController::class, 'verifyToken']);
+
+// ---------- Public Product Routes ----------
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{product}', [ProductController::class, 'show']);
+Route::get('/click/{affiliateLink}', [ClickController::class, 'track'])->name('click.track');
+
+// ---------- Public Category Routes ----------
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/categories/{category}', [CategoryController::class, 'show']);
+
+// ---------- Public Influencer Storefront ----------
+Route::get('/influencers/{username}', [InfluencerController::class, 'show']);
+
+// ---------- Public Banners & Homepage ----------
+Route::get('/banners', [BannerController::class, 'index']);
+Route::get('/home', [HomepageController::class, 'index']);
+
+// ---------- Public Search ----------
+Route::get('/search', [SearchController::class, 'search']);
+
+// --------- Public Collections ---------
+Route::get('/collections', [CollectionController::class, 'publicIndex']);
+Route::get('/collections/{collection}', [CollectionController::class, 'publicShow']);
+
+
+
 // ========================= AUTH ============================
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -165,31 +199,3 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::post('/users/{user}/products/reorder', [AdminController::class, 'adminReorderProducts']);
 });
 
-// ========================= PUBLIC ROUTES =========================
-// ---------- Password Reset ----------
-Route::post('/forgot-password', [PasswordResetController::class, 'forgot']);
-Route::post('/reset-password', [PasswordResetController::class, 'reset']);
-Route::post('/verify-reset-token', [PasswordResetController::class, 'verifyToken']);
-
-// ---------- Public Product Routes ----------
-Route::get('/products', [ProductController::class, 'index']);
-Route::get('/products/{product}', [ProductController::class, 'show']);
-Route::get('/click/{affiliateLink}', [ClickController::class, 'track'])->name('click.track');
-
-// ---------- Public Category Routes ----------
-Route::get('/categories', [CategoryController::class, 'index']);
-Route::get('/categories/{category}', [CategoryController::class, 'show']);
-
-// ---------- Public Influencer Storefront ----------
-Route::get('/influencers/{username}', [InfluencerController::class, 'show']);
-
-// ---------- Public Banners & Homepage ----------
-Route::get('/banners', [BannerController::class, 'index']);
-Route::get('/home', [HomepageController::class, 'index']);
-
-// ---------- Public Search ----------
-Route::get('/search', [SearchController::class, 'search']);
-
-// --------- Public Collections ---------
-Route::get('/collections', [CollectionController::class, 'publicIndex']);
-Route::get('/collections/{collection}', [CollectionController::class, 'publicShow']);
