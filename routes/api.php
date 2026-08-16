@@ -190,3 +190,6 @@ Route::get('/home', [HomepageController::class, 'index']);
 // ---------- Public Search ----------
 Route::get('/search', [SearchController::class, 'search']);
 
+// --------- Public Collections ---------
+Route::get('/collections', [CollectionController::class, 'publicIndex']);
+Route::get('/collections/{collection}', [CollectionController::class, 'publicShow']);

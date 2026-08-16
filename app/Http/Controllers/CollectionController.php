@@ -171,4 +171,66 @@ class CollectionController extends Controller {
             'Products reordered within collection successfully.'
         );
     }
+
+        public function publicIndex(Request $request)
+    {
+        $query = Collection::with(['influencer' => function ($q) {
+                $q->select('id', 'name', 'username', 'avatar');
+            }])
+            ->where('is_active', true);
+
+        // Filter by influencer (if provided)
+        if ($request->has('influencer_id')) {
+            $query->where('influencer_id', $request->influencer_id);
+        }
+
+        // Filter by username (if provided)
+        if ($request->has('username')) {
+            $query->whereHas('influencer', function ($q) use ($request) {
+                $q->where('username', $request->username);
+            });
+        }
+
+        $collections = $query->orderBy('display_order')
+            ->paginate($request->per_page ?? 20);
+
+        return $this->successResponse(
+            CollectionResource::collection($collections),
+            'Collections retrieved successfully.'
+        );
+    }
+
+    /**
+     * Public: Get a single collection with its products.
+     */
+    public function publicShow(Collection $collection)
+    {
+        // Only show active collections
+        if (!$collection->is_active) {
+            return $this->errorResponse('Collection not found.', null, 404);
+        }
+
+        // Check if influencer is active
+        if (!$collection->influencer->is_active) {
+            return $this->errorResponse('Collection not found.', null, 404);
+        }
+
+        $collection->load([
+            'influencer' => function ($q) {
+                $q->select('id', 'name', 'username', 'avatar');
+            },
+            'products' => function ($q) {
+                $q->active()->orderBy('display_order');
+            },
+            'products.category',
+            'products.influencer' => function ($q) {
+                $q->select('id', 'name', 'username');
+            },
+        ]);
+
+        return $this->successResponse(
+            new CollectionResource($collection),
+            'Collection retrieved successfully.'
+        );
+    }
 }
