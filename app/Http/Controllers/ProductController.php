@@ -109,6 +109,19 @@ class ProductController extends Controller
         return $this->successResponse(
             new ProductResource($product->load(['category', 'influencer', 'affiliateLinks'])),
             'Product retrieved successfully.'
+       
+     );
+    }
+    public function showBySlug($slug){
+        $product = Product::where('slug', $slug)->first();
+
+        if (!$product || !$product->is_active) {
+            return $this->errorResponse('Product not found.', null, 404);
+        }
+
+        return $this->successResponse(
+            new ProductResource($product->load(['category', 'influencer', 'affiliateLinks'])),
+            'Product retrieved successfully.'
         );
     }
 
