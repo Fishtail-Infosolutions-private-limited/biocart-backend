@@ -20,14 +20,13 @@ class HomepageController extends Controller
      */
     public function index()
     {
-        // Cache for 5 minutes (300 seconds)
+        // Cache 
         $data = Cache::remember('homepage_data', 150, function () {
 
             $banners = Banner::active()
                 ->orderBy('display_order')
                 ->get(['id', 'title', 'image_url', 'link_url', 'display_order'])
-                ->toArray(); // ← Convert to array
-
+                ->toArray();
             $topInfluencers = User::withCount(['clicks' => function ($query) {
                 $query->where('created_at', '>=', now()->subDays(30));
             }])
@@ -36,7 +35,7 @@ class HomepageController extends Controller
                 ->orderBy('clicks_count', 'desc')
                 ->limit(5)
                 ->get(['id', 'name', 'username', 'avatar'])
-                ->toArray(); // ← Convert to array
+                ->toArray();
 
             $trendingProducts = Product::withCount(['clicks' => function ($query) {
                 $query->where('created_at', '>=', now()->subDays(30));
@@ -45,7 +44,7 @@ class HomepageController extends Controller
                 ->orderBy('clicks_count', 'desc')
                 ->limit(4)
                 ->get(['id', 'title', 'price', 'images'])
-                ->toArray(); // ← Convert to array
+                ->toArray();
 
             $featuredProducts = Product::with(['category' => function ($query) {
                 $query->select('id', 'name', 'slug');
