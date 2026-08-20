@@ -15,9 +15,6 @@ class SearchController extends Controller
 {
     use ApiResponse;
 
-    /**
-     * Case‑insensitive search using ILIKE.
-     */
     public function search(Request $request)
     {
         $query = $request->input('q', '');
@@ -45,11 +42,25 @@ class SearchController extends Controller
                                 $profile->where('bio', 'ILIKE', "%{$query}%");
                             });
                     });
-                })
-                ->limit($limit)
-                ->get(['id', 'name', 'username', 'avatar']);
+                });
 
-            $response['influencers'] = UserResource::collection($influencerQuery);
+            if ($type === 'influencer') {
+                // ✅ Paginate for influencer-only search
+                $influencers = $influencerQuery->orderBy('name')->paginate($perPage);
+                $response['influencers'] = UserResource::collection($influencers);
+                $response['influencer_meta'] = [
+                    'total' => $influencers->total(),
+                    'per_page' => $influencers->perPage(),
+                    'current_page' => $influencers->currentPage(),
+                    'last_page' => $influencers->lastPage(),
+                    'from' => $influencers->firstItem(),
+                    'to' => $influencers->lastItem(),
+                ];
+            } else {
+                // ✅ Limit for dropdown/autocomplete (all mode)
+                $influencers = $influencerQuery->limit($limit)->get(['id', 'name', 'username', 'avatar']);
+                $response['influencers'] = UserResource::collection($influencers);
+            }
         }
 
         // --- 2. Categories (case‑insensitive) ---
@@ -105,15 +116,14 @@ class SearchController extends Controller
                     $productQuery->orderBy('is_featured', 'desc');
                     break;
                 case 'price_asc':
-                    $productQuery->orderBy('price', 'asc');
+                    $productQuery->orderByRaw('COALESCE(discount_price, price) ASC');
                     break;
                 case 'price_desc':
-                    $productQuery->orderBy('price', 'desc');
+                    $productQuery->orderByRaw('COALESCE(discount_price, price) DESC');
                     break;
                 case 'relevance':
                 default:
                     if (!empty($query)) {
-                        // ILIKE is case‑insensitive, so the order by still works with the pattern
                         $productQuery->orderByRaw("
                             CASE 
                                 WHEN title ILIKE ? THEN 1
