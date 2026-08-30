@@ -39,7 +39,7 @@ Route::get('/categories/{category}', [CategoryController::class, 'show']);
 
 
 // ---------- Public Influencer Storefront ----------
-Route::get('/influencers/{username}/products', [StorefrontController::class, 'products']); 
+Route::get('/influencers/{username}/profile', [StorefrontController::class, 'profile']); 
 Route::get('/influencers/{username}/featured', [StorefrontController::class, 'featured']); 
 Route::get('/influencers/{username}/trending', [StorefrontController::class, 'trending']); 
 

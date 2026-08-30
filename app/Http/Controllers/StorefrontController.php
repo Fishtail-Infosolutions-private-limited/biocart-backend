@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\InfluencerStorefrontResource;
 use App\Http\Resources\ProductCardResource;
+use App\Http\Resources\ProductPaginatedResource;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Traits\ApiResponse;
@@ -12,22 +13,6 @@ use Illuminate\Http\Request;
 class StorefrontController extends Controller
 {
     use ApiResponse;
-
-    /**
-     * Get influencer profile + collections.
-     */
-    public function profile($username)
-    {
-        $user = $this->getUser($username);
-        if (!$user) {
-            return $this->errorResponse('Influencer not found.', null, 404);
-        }
-
-        return $this->successResponse(
-            new InfluencerStorefrontResource($user),
-            'Influencer profile retrieved successfully.'
-        );
-    }
 
     /**
      * Get featured products (max 6) with influencer profile.
@@ -76,9 +61,9 @@ class StorefrontController extends Controller
     }
 
     /**
-     * Get all products (paginated, 8 per page) with influencer profile.
+     * Get all products (paginated) with influencer profile.
      */
-    public function products($username, Request $request)
+    public function profile($username, Request $request)
     {
         $user = $this->getUser($username);
         if (!$user) {
@@ -88,12 +73,47 @@ class StorefrontController extends Controller
         $products = $user->products()
             ->active()
             ->orderBy('display_order', 'asc')
-            ->paginate($request->per_page ?? 8);
+            ->paginate($request->per_page ?? 10);
 
         return $this->successResponse([
             'influencer' => new UserResource($user),
-            'products'   => ProductCardResource::collection($products),
+            'products'   => new ProductPaginatedResource($products),
         ], 'Products retrieved successfully.');
+    }
+
+    /**
+     * Search products of an influencer by keyword.
+     */
+    public function search($username, Request $request)
+    {
+        $user = $this->getUser($username);
+        if (!$user) {
+            return $this->errorResponse('Influencer not found.', null, 404);
+        }
+
+        $query = $request->input('q', '');
+
+        $productQuery = $user->products()
+            ->active()
+            ->with('category');
+
+        if (!empty($query)) {
+            $productQuery->where(function ($q) use ($query) {
+                $q->where('title', 'ILIKE', "%{$query}%")
+                    ->orWhere('short_description', 'ILIKE', "%{$query}%")
+                    ->orWhere('full_description', 'ILIKE', "%{$query}%")
+                    ->orWhere('review', 'ILIKE', "%{$query}%");
+            });
+        }
+
+        $products = $productQuery
+            ->orderBy('display_order', 'asc')
+            ->paginate($request->per_page ?? 10);
+
+        return $this->successResponse([
+            'influencer' => new UserResource($user),
+            'products'   => new ProductPaginatedResource($products),
+        ], 'Search results retrieved successfully.');
     }
 
     /**
