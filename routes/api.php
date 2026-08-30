@@ -42,6 +42,7 @@ Route::get('/categories/{category}', [CategoryController::class, 'show']);
 Route::get('/influencers/{username}/profile', [StorefrontController::class, 'profile']); 
 Route::get('/influencers/{username}/featured', [StorefrontController::class, 'featured']); 
 Route::get('/influencers/{username}/trending', [StorefrontController::class, 'trending']); 
+Route::get('/influencers/{username}/search', [StorefrontController::class, 'search']);
 
 
 // ---------- Public Banners & Homepage ----------
