@@ -15,6 +15,7 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -36,8 +37,12 @@ Route::get('/click/{affiliateLink}', [ClickController::class, 'track'])->name('c
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{category}', [CategoryController::class, 'show']);
 
+
 // ---------- Public Influencer Storefront ----------
-Route::get('/influencers/{username}', [InfluencerController::class, 'show']);
+Route::get('/influencers/{username}/products', [StorefrontController::class, 'products']); 
+Route::get('/influencers/{username}/featured', [StorefrontController::class, 'featured']); 
+Route::get('/influencers/{username}/trending', [StorefrontController::class, 'trending']); 
+
 
 // ---------- Public Banners & Homepage ----------
 Route::get('/banners', [BannerController::class, 'index']);
