@@ -30,7 +30,7 @@ class BannerController extends Controller
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'image_url' => 'required|string|url',
+            'image_url' => 'required|string|max:255',
             'link_url' => 'nullable|string|url',
             'position' => 'nullable|string|max:50',
             'display_order' => 'nullable|integer|min:0',
@@ -51,7 +51,7 @@ class BannerController extends Controller
     {
         $validated = $request->validate([
             'title' => 'sometimes|string|max:255',
-            'image_url' => 'sometimes|string|url',
+            'image_url' => 'sometimes|string|max:255',
             'link_url' => 'nullable|string|url',
             'position' => 'nullable|string|max:50',
             'display_order' => 'nullable|integer|min:0',

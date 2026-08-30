@@ -23,7 +23,7 @@ class UpdateProductRequest extends FormRequest
             'full_description'  => 'nullable|string',
             'review'            => 'nullable|string',
             'images'            => 'nullable|array|max:10',
-            'images.*'          => 'nullable|url',
+            'images.*'          => 'nullable|max:255|string',
             'price'             => 'nullable|numeric|min:0',
             'discount_price'    => 'nullable|numeric|min:0|lt:price',
             'coupon_code'       => 'nullable|string|max:50',

@@ -16,7 +16,7 @@ class UpdateAffiliateLinkRequest extends FormRequest
     {
         return [
             'store_name' => 'sometimes|string|max:255',
-            'store_logo' => 'nullable|string|url',
+            'store_logo' => 'nullable|string|max:255',
             'affiliate_url' => 'sometimes|string|url',
             'is_primary' => 'sometimes|boolean',
         ];

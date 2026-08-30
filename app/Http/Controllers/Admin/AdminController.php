@@ -302,7 +302,7 @@ class AdminController extends Controller
             'full_description' => 'nullable|string',
             'review' => 'nullable|string',
             'images' => 'nullable|array|max:10',
-            'images.*' => 'nullable|url',
+            'images.*' => 'nullable|string|max:255',
             'price' => 'nullable|numeric|min:0',
             'discount_price' => 'nullable|numeric|min:0|lt:price',
             'coupon_code' => 'nullable|string|max:50',
@@ -335,7 +335,7 @@ class AdminController extends Controller
             'full_description' => 'nullable|string',
             'review' => 'nullable|string',
             'images' => 'nullable|array|max:10',
-            'images.*' => 'nullable|url',
+            'images.*' => 'nullable|string|max:255',
             'price' => 'nullable|numeric|min:0',
             'discount_price' => 'nullable|numeric|min:0|lt:price',
             'coupon_code' => 'nullable|string|max:50',
@@ -409,7 +409,7 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'store_name' => 'required|string|max:255',
-            'store_logo' => 'nullable|string|url',
+            'store_logo' => 'nullable|string|max:255',
             'affiliate_url' => 'required|string|url',
             'is_primary' => 'nullable|boolean',
         ]);
@@ -431,7 +431,7 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'store_name' => 'sometimes|string|max:255',
-            'store_logo' => 'nullable|string|url',
+            'store_logo' => 'nullable|string|max:255',
             'affiliate_url' => 'sometimes|string|url',
             'is_primary' => 'nullable|boolean',
         ]);
@@ -720,13 +720,13 @@ class AdminController extends Controller
     $validated = $request->validate([
         'name' => 'sometimes|string|max:255',
         'username' => 'sometimes|string|max:255|unique:users,username,' . $user->id,
-        'avatar' => 'nullable|string|url',
+        'avatar' => 'nullable|string|max:255',
         'bio' => 'nullable|string|max:500',
         'category' => 'nullable|string|max:255',
         'contact_email' => 'nullable|email|max:255',
         'social_links' => 'nullable|array',
         'social_links.*' => 'nullable|string|url',
-        'cover_image' => 'nullable|string|url',
+        'cover_image' => 'nullable|string|max:255',
     ]);
 
     DB::transaction(function () use ($user, $validated) {

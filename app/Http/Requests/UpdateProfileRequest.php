@@ -23,13 +23,13 @@ class UpdateProfileRequest extends FormRequest
                 'max:255',
                 Rule::unique('users')->ignore($this->user()->id),
             ],
-            'avatar' => 'sometimes|nullable|string|url',
+            'avatar' => 'sometimes|nullable|string|max:255',
             'bio' => 'sometimes|nullable|string|max:500',
             'category' => 'sometimes|nullable|string|max:255',
             'contact_email' => 'sometimes|nullable|email|max:255',
             'social_links' => 'sometimes|nullable|array',
             'social_links.*' => 'nullable|string|url',
-            'cover_image' => 'sometimes|nullable|string|url',
+            'cover_image' => 'sometimes|nullable|string|max:255',
         ];
     }
 

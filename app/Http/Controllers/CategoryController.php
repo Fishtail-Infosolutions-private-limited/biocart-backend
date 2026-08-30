@@ -49,7 +49,7 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
             'description' => 'nullable|string',
-            'icon' => 'nullable|string|url',
+            'icon' => 'nullable|string|max:255',
             'is_active' => 'boolean',
         ]);
 
@@ -76,7 +76,7 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255|unique:categories,name,' . $category->id,
             'description' => 'nullable|string',
-            'icon' => 'nullable|string|url',
+            'icon' => 'nullable|string|max:255',
             'is_active' => 'boolean',
         ]);
 
