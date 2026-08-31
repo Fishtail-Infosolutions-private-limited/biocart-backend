@@ -20,7 +20,11 @@ use Illuminate\Support\Facades\Route;
 
 
 
-
+Route::get('/test', function () {
+    return response()->json([
+        'message' => 'API is working',
+    ]);
+});
 // ========================= PUBLIC ROUTES =========================
 // ---------- Password Reset ----------
 Route::post('/forgot-password', [PasswordResetController::class, 'forgot']);
