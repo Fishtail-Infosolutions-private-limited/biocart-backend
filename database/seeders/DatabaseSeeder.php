@@ -14,7 +14,6 @@ class DatabaseSeeder extends Seeder
             ProductSeeder::class,
             CollectionSeeder::class,
             AffiliateLinkSeeder::class,
-            UserSeeder::class,
             BannerSeeder::class,
         ]);
     }

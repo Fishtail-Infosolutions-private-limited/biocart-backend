@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Traits\ApiResponse;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
@@ -149,10 +150,48 @@ class ProductController extends Controller
         $this->authorize('delete', $product);
 
         $product->delete();
+        Cache::forget('homepage_data');
 
         return $this->successResponse(
             null,
             'Product deleted successfully.'
+        );
+    }
+
+    /**
+     * Bulk delete selected products (Influencer only).
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids'   => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $deletedCount = Product::where('influencer_id', auth()->id())
+            ->whereIn('id', $validated['ids'])
+            ->delete();
+
+        Cache::forget('homepage_data');
+
+        return $this->successResponse(
+            ['deleted_count' => $deletedCount],
+            "{$deletedCount} product(s) deleted successfully."
+        );
+    }
+
+    /**
+     * Delete all products owned by the authenticated influencer.
+     */
+    public function destroyAll()
+    {
+        $deletedCount = Product::where('influencer_id', auth()->id())->delete();
+
+        Cache::forget('homepage_data');
+
+        return $this->successResponse(
+            ['deleted_count' => $deletedCount],
+            "{$deletedCount} product(s) deleted successfully."
         );
     }
 
@@ -164,8 +203,11 @@ class ProductController extends Controller
         $orders = $request->orders;
 
         DB::transaction(function () use ($orders) {
+            $productIds = array_column($orders, 'id');
+            $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
+
             foreach ($orders as $order) {
-                $product = Product::find($order['id']);
+                $product = $products->get($order['id']);
 
                 if (!$product || $product->influencer_id !== auth()->id()) {
                     abort(403, 'You do not own product ID ' . $order['id']);

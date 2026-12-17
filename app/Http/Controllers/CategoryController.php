@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class CategoryController extends Controller
@@ -18,9 +19,12 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $categories = Category::where('is_active', true)
-            ->orderBy('name')
-            ->get(['id', 'name', 'slug', 'icon']);
+        $categories = Cache::remember('categories_active_list', 600, function () {
+            return Category::where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name', 'slug', 'icon'])
+                ->toArray();
+        });
 
         return $this->successResponse(
             $categories,
@@ -61,6 +65,8 @@ class CategoryController extends Controller
             'is_active' => $validated['is_active'] ?? true,
         ]);
 
+        Cache::forget('categories_active_list');
+
         return $this->successResponse(
             $category,
             'Category created successfully.',
@@ -86,6 +92,7 @@ class CategoryController extends Controller
         }
 
         $category->update($validated);
+        Cache::forget('categories_active_list');
 
         return $this->successResponse(
             $category,
@@ -108,6 +115,7 @@ class CategoryController extends Controller
         }
 
         $category->delete();
+        Cache::forget('categories_active_list');
 
         return $this->successResponse(
             null,

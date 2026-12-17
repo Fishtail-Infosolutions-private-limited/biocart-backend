@@ -28,6 +28,9 @@ class RoleSeeder extends Seeder
             ]
         );
         $admin->assignRole('admin');
+        if (!$admin->hasVerifiedEmail()) {
+            $admin->markEmailAsVerified();
+        }
         $admin->profile()->firstOrCreate([]);
 
         // Create a test influencer (if not exists)
@@ -40,6 +43,9 @@ class RoleSeeder extends Seeder
             ]
         );
         $influencer->assignRole('influencer');
+        if (!$influencer->hasVerifiedEmail()) {
+            $influencer->markEmailAsVerified();
+        }
         $influencer->profile()->firstOrCreate([]);
     }
 }

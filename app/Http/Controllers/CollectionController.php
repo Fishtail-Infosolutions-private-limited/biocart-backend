@@ -205,13 +205,30 @@ class CollectionController extends Controller {
      */
     public function publicShow(Collection $collection)
     {
-        // Only show active collections
+        return $this->respondWithPublicCollection($collection);
+    }
+
+    /**
+     * Public: Get a single collection by slug with its products.
+     */
+    public function publicShowBySlug(string $slug)
+    {
+        $collection = Collection::where('slug', $slug)->first();
+
+        if (!$collection) {
+            return $this->errorResponse('Collection not found.', null, 404);
+        }
+
+        return $this->respondWithPublicCollection($collection);
+    }
+
+    private function respondWithPublicCollection(Collection $collection)
+    {
         if (!$collection->is_active) {
             return $this->errorResponse('Collection not found.', null, 404);
         }
 
-        // Check if influencer is active
-        if (!$collection->influencer->is_active) {
+        if (!$collection->influencer || !$collection->influencer->is_active) {
             return $this->errorResponse('Collection not found.', null, 404);
         }
 
@@ -219,8 +236,10 @@ class CollectionController extends Controller {
             'influencer' => function ($q) {
                 $q->select('id', 'name', 'username', 'avatar');
             },
+            'influencer.profile',
+            'influencer.roles',
             'products' => function ($q) {
-                $q->active()->orderBy('display_order');
+                $q->active();
             },
             'products.category',
             'products.influencer' => function ($q) {

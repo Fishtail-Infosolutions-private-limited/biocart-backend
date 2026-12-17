@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 
 class StoreCollectionRequest extends FormRequest
 {
@@ -11,11 +12,23 @@ class StoreCollectionRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('slug')) {
+            $this->merge([
+                'slug' => Str::slug((string) $this->input('slug')),
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         return [
             'name' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255|unique:collections,slug',
             'description' => 'nullable|string',
+            'avatar' => 'nullable|string|max:500',
+            'cover_image' => 'nullable|string|max:500',
             'is_active' => 'boolean',
         ];
     }

@@ -15,8 +15,10 @@ use App\Models\User;
 use App\Traits\ApiResponse;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 
 class AdminController extends Controller
@@ -37,15 +39,20 @@ class AdminController extends Controller
         $totalInfluencers = User::role('influencer')->count();
         $totalAdmins = User::role('admin')->count();
 
-        $totalProducts = Product::count();
-        $activeProducts = Product::where('is_active', true)->count();
-        $featuredProducts = Product::where('is_featured', true)->count();
+        $productStats = Product::selectRaw(
+            'COUNT(*) as total, SUM(CASE WHEN is_active THEN 1 ELSE 0 END) as active, SUM(CASE WHEN is_featured THEN 1 ELSE 0 END) as featured'
+        )->first();
+        $totalProducts = (int) ($productStats->total ?? 0);
+        $activeProducts = (int) ($productStats->active ?? 0);
+        $featuredProducts = (int) ($productStats->featured ?? 0);
 
-        $totalClicks = Click::count();
-        $recentClicks = Click::where('created_at', '>=', $startDate)->count();
-        $uniqueVisitors = Click::where('created_at', '>=', $startDate)
-            ->distinct('ip_address')
-            ->count('ip_address');
+        $clickStats = Click::selectRaw(
+            'COUNT(*) as total, SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as recent, COUNT(DISTINCT CASE WHEN created_at >= ? THEN ip_address END) as unique_visitors',
+            [$startDate, $startDate]
+        )->first();
+        $totalClicks = (int) ($clickStats->total ?? 0);
+        $recentClicks = (int) ($clickStats->recent ?? 0);
+        $uniqueVisitors = (int) ($clickStats->unique_visitors ?? 0);
 
         $recentRegistrations = User::where('created_at', '>=', $startDate)->count();
 
@@ -244,7 +251,44 @@ class AdminController extends Controller
     public function deleteProduct(Product $product)
     {
         $product->delete();
+        Cache::forget('homepage_data');
         return $this->successResponse(null, 'Product deleted successfully.');
+    }
+
+    public function bulkDeleteProducts(Request $request)
+    {
+        $validated = $request->validate([
+            'ids'   => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $deletedCount = Product::whereIn('id', $validated['ids'])->delete();
+        Cache::forget('homepage_data');
+
+        return $this->successResponse(
+            ['deleted_count' => $deletedCount],
+            "{$deletedCount} product(s) deleted successfully."
+        );
+    }
+
+    public function deleteAllProducts(Request $request)
+    {
+        $validated = $request->validate([
+            'influencer_id' => 'nullable|integer|exists:users,id',
+        ]);
+
+        $query = Product::query();
+        if (!empty($validated['influencer_id'])) {
+            $query->where('influencer_id', $validated['influencer_id']);
+        }
+
+        $deletedCount = $query->delete();
+        Cache::forget('homepage_data');
+
+        return $this->successResponse(
+            ['deleted_count' => $deletedCount],
+            "{$deletedCount} product(s) deleted successfully."
+        );
     }
 
     // ==========================================
@@ -462,9 +506,16 @@ class AdminController extends Controller
 
     public function adminCreateCollection(Request $request, User $user)
     {
+        if ($request->filled('slug')) {
+            $request->merge(['slug' => Str::slug((string) $request->input('slug'))]);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255|unique:collections,slug',
             'description' => 'nullable|string',
+            'avatar' => 'nullable|string|max:500',
+            'cover_image' => 'nullable|string|max:500',
             'is_active' => 'nullable|boolean',
         ]);
 
@@ -485,9 +536,16 @@ class AdminController extends Controller
 
     public function adminUpdateCollection(Request $request, Collection $collection)
     {
+        if ($request->filled('slug')) {
+            $request->merge(['slug' => Str::slug((string) $request->input('slug'))]);
+        }
+
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255',
+            'slug' => 'sometimes|nullable|string|max:255|unique:collections,slug,' . $collection->id,
             'description' => 'nullable|string',
+            'avatar' => 'nullable|string|max:500',
+            'cover_image' => 'nullable|string|max:500',
             'is_active' => 'nullable|boolean',
             'display_order' => 'nullable|integer|min:0',
         ]);
@@ -769,6 +827,86 @@ public function resetInfluencerPassword(Request $request, User $user)
     return $this->successResponse(
         null,
         'Password reset successfully.'
+    );
+}
+
+/**
+ * List all collections (Admin only).
+ */
+public function collections(Request $request)
+{
+    $query = Collection::with(['influencer:id,name,username,avatar'])
+        ->withCount('products');
+
+    if ($request->filled('influencer_id')) {
+        $query->where('influencer_id', $request->influencer_id);
+    }
+
+    if ($request->filled('search')) {
+        $search = $request->search;
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'ILIKE', "%{$search}%")
+                ->orWhere('slug', 'ILIKE', "%{$search}%")
+                ->orWhere('description', 'ILIKE', "%{$search}%");
+        });
+    }
+
+    $collections = $query->orderBy('display_order', 'asc')
+        ->orderBy('created_at', 'desc')
+        ->paginate($request->per_page ?? 20);
+
+    return $this->successResponse(
+        CollectionResource::collection($collections),
+        'Collections retrieved successfully.'
+    );
+}
+
+/**
+ * Show a single collection with products (Admin only).
+ */
+public function showCollection(Collection $collection)
+{
+    $collection->load([
+        'influencer:id,name,username,avatar',
+        'products',
+    ]);
+
+    return $this->successResponse(
+        new CollectionResource($collection),
+        'Collection retrieved successfully.'
+    );
+}
+
+/**
+ * Reorder products across platform (Admin only).
+ */
+public function adminReorderAllProducts(Request $request)
+{
+    $request->validate([
+        'orders' => 'required|array|min:1',
+        'orders.*.id' => 'required|exists:products,id',
+        'orders.*.display_order' => 'required|integer|min:0',
+    ]);
+
+    $orders = $request->orders;
+
+    DB::transaction(function () use ($orders) {
+        $productIds = array_column($orders, 'id');
+        $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
+
+        foreach ($orders as $order) {
+            $product = $products->get($order['id']);
+            if ($product) {
+                $product->update(['display_order' => $order['display_order']]);
+            }
+        }
+    });
+
+    Cache::forget('homepage_data');
+
+    return $this->successResponse(
+        null,
+        'Products reordered successfully.'
     );
 }
 }

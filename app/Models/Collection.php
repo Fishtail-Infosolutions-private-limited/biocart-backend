@@ -12,6 +12,8 @@ class Collection extends Model
         'name',
         'slug',
         'description',
+        'avatar',
+        'cover_image',
         'display_order',
         'is_active',
     ];

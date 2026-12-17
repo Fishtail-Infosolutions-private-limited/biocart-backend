@@ -58,6 +58,7 @@ Route::get('/search', [SearchController::class, 'search']);
 
 // --------- Public Collections ---------
 Route::get('/public/collections', [CollectionController::class, 'publicIndex']);
+Route::get('/public/collections/slug/{slug}', [CollectionController::class, 'publicShowBySlug']);
 Route::get('/public/collections/{collection}', [CollectionController::class, 'publicShow']);
 
 
@@ -102,6 +103,10 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::delete('/products/{product}', [ProductController::class, 'destroy'])
         ->middleware('role:influencer|admin');
     Route::post('/products/reorder', [ProductController::class, 'reorder'])
+        ->middleware('role:influencer');
+    Route::post('/products/bulk-delete', [ProductController::class, 'bulkDestroy'])
+        ->middleware('role:influencer');
+    Route::post('/products/delete-all', [ProductController::class, 'destroyAll'])
         ->middleware('role:influencer');
 
     // ---------- Product Toggles ----------
@@ -161,6 +166,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
 
     // ---------- Admin Product Management ----------
     Route::get('/products', [AdminController::class, 'products']);
+    Route::post('/products/bulk-delete', [AdminController::class, 'bulkDeleteProducts']);
+    Route::post('/products/delete-all', [AdminController::class, 'deleteAllProducts']);
     Route::delete('/products/{product}', [AdminController::class, 'deleteProduct']);
 
     // ---------- Admin Influencer Content ----------
@@ -184,6 +191,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::delete('/affiliate-links/{affiliateLink}', [AdminController::class, 'adminDeleteAffiliateLink']);
 
     // ---------- Admin Manage Collections ----------
+    Route::get('/collections', [AdminController::class, 'collections']);
+    Route::get('/collections/{collection}', [AdminController::class, 'showCollection']);
     Route::post('/users/{user}/collections', [AdminController::class, 'adminCreateCollection']);
     Route::put('/collections/{collection}', [AdminController::class, 'adminUpdateCollection']);
     Route::delete('/collections/{collection}', [AdminController::class, 'adminDeleteCollection']);
@@ -208,5 +217,6 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
 
     // Admin reorder all products for an influencer
     Route::post('/users/{user}/products/reorder', [AdminController::class, 'adminReorderProducts']);
+    Route::post('/products/reorder', [AdminController::class, 'adminReorderAllProducts']);
 });
 

@@ -32,7 +32,8 @@ class SearchController extends Controller
 
         // --- 1. Influencers (case‑insensitive) ---
         if (in_array($type, ['all', 'influencer'])) {
-            $influencerQuery = User::role('influencer')
+            $influencerQuery = User::with('roles')
+                ->role('influencer')
                 ->where('is_active', true)
                 ->when(!empty($query), function ($q) use ($query) {
                     return $q->where(function ($sub) use ($query) {

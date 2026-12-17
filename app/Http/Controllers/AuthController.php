@@ -101,8 +101,8 @@ class AuthController extends Controller
             );
         }
 
-        $user->tokens()->delete();
         $token = $user->createToken('auth_token')->plainTextToken;
+        $user->loadMissing('roles');
 
         return $this->successResponse(
             [
@@ -175,8 +175,8 @@ class AuthController extends Controller
             return $user;
         });
 
-        $user->tokens()->delete();
         $token = $user->createToken('auth_token')->plainTextToken;
+        $user->loadMissing('roles');
 
         if (request()->wantsJson() || request()->ajax()) {
             return $this->successResponse(

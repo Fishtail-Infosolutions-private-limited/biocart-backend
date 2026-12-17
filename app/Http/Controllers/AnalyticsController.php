@@ -25,14 +25,13 @@ class AnalyticsController extends Controller
         $days = $request->days ?? 30;
         $startDate = Carbon::now()->subDays($days);
 
-        // Total clicks
-        $totalClicks = Click::where('influencer_id', $influencerId)
+        // Total clicks & unique visitors in a single query
+        $clickStats = Click::where('influencer_id', $influencerId)
             ->where('created_at', '>=', $startDate)
-            ->count();
-        $uniqueVisitors = Click::where('influencer_id', $influencerId)
-            ->where('created_at', '>=', $startDate)
-            ->distinct('ip_address')
-            ->count('ip_address');
+            ->selectRaw('COUNT(*) as total_clicks, COUNT(DISTINCT ip_address) as unique_visitors')
+            ->first();
+        $totalClicks = (int) ($clickStats->total_clicks ?? 0);
+        $uniqueVisitors = (int) ($clickStats->unique_visitors ?? 0);
         $totalProducts = Product::where('influencer_id', $influencerId)
             ->where('is_active', true)
             ->count();

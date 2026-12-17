@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 use App\Models\Banner;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class BannerController extends Controller
 {
@@ -16,9 +17,12 @@ class BannerController extends Controller
      */
     public function index(Request $request)
     {
-        $banners = Banner::active()
-            ->orderBy('display_order')
-            ->get();
+        $banners = Cache::remember('banners_active_list', 300, function () {
+            return Banner::active()
+                ->orderBy('display_order')
+                ->get()
+                ->toArray();
+        });
 
         return $this->successResponse($banners, 'Banners retrieved successfully.');
     }
@@ -40,6 +44,8 @@ class BannerController extends Controller
         ]);
 
         $banner = Banner::create($validated);
+        Cache::forget('banners_active_list');
+        Cache::forget('homepage_data');
 
         return $this->successResponse($banner, 'Banner created successfully.', 201);
     }
@@ -61,6 +67,8 @@ class BannerController extends Controller
         ]);
 
         $banner->update($validated);
+        Cache::forget('banners_active_list');
+        Cache::forget('homepage_data');
 
         return $this->successResponse($banner, 'Banner updated successfully.');
     }
@@ -71,6 +79,8 @@ class BannerController extends Controller
     public function destroy(Banner $banner)
     {
         $banner->delete();
+        Cache::forget('banners_active_list');
+        Cache::forget('homepage_data');
 
         return $this->successResponse(null, 'Banner deleted successfully.');
     }

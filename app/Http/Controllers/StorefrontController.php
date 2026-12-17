@@ -25,6 +25,7 @@ class StorefrontController extends Controller
         }
 
         $products = $user->products()
+            ->with('category:id,name')
             ->active()
             ->featured()
             ->orderBy('created_at', 'desc')
@@ -48,6 +49,7 @@ class StorefrontController extends Controller
         }
 
         $products = $user->products()
+            ->with('category:id,name')
             ->active()
             ->trending()
             ->orderBy('created_at', 'desc')
@@ -71,6 +73,7 @@ class StorefrontController extends Controller
         }
 
         $products = $user->products()
+            ->with('category:id,name')
             ->active()
             ->orderBy('display_order', 'asc')
             ->paginate($request->per_page ?? 10);
@@ -121,7 +124,7 @@ class StorefrontController extends Controller
      */
     private function getUser($username)
     {
-        return User::with('profile')
+        return User::with(['profile', 'roles'])
             ->where('username', $username)
             ->whereHas('roles', function ($query) {
                 $query->where('name', 'influencer');
